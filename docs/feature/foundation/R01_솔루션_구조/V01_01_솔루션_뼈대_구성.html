@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>V01_01 솔루션 뼈대 구성</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin-top: 32px; border-bottom: 1px solid #d9dee4; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #d9dee4; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; white-space: nowrap; }
+  .pass { color: #0b7a3b; font-weight: 600; white-space: nowrap; }
+  .fail { color: #b42318; font-weight: 600; white-space: nowrap; }
+  .skip { color: #8a6100; font-weight: 600; white-space: nowrap; }
+  .summary { border: 1px solid #d9dee4; border-left: 6px solid #0b7a3b; background: #f7faf8; padding: 12px 16px; margin: 12px 0 20px; }
+  .summary.bad { border-left-color: #b42318; background: #fdf6f5; }
+  .summary.warn { border-left-color: #8a6100; background: #fdfaf2; }
+  .summary p { margin: 4px 0; }
+  .counts span { display: inline-block; margin-right: 16px; }
+  .meta { width: auto; font-size: 13px; color: #52606d; }
+  .meta th, .meta td { border: none; padding: 2px 12px 2px 0; background: none; }
+  details { border: 1px solid #d9dee4; border-radius: 4px; margin: 8px 0; padding: 0 12px; }
+  details[open] { padding-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+  summary b { margin-right: 8px; }
+  details p, details li { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>V01_01 솔루션 뼈대 구성</h1>
+
+<div class="summary">
+  <p><strong>수용 기준 6개가 모두 통과했다. 솔루션이 빌드되고 테스트 3건이 통과한다.</strong></p>
+  <p class="counts"><span class="pass">통과 6</span><span class="fail">미달 0</span><span class="skip">미확인 0</span></p>
+  <p>정해야 할 것: 없음</p>
+</div>
+
+<table class="meta">
+  <tr><th>태스크</th><td>T01_01</td></tr>
+  <tr><th>확인한 날짜</th><td>2026-11-25</td></tr>
+  <tr><th>확인한 커밋</th><td>3d799d1 + 작업 트리</td></tr>
+  <tr><th>차수</th><td>1</td></tr>
+</table>
+
+<h2>판정</h2>
+<table>
+  <tr><th>ID</th><th>기준</th><th>결과</th><th>근거</th></tr>
+  <tr><td>R01-A1</td><td>솔루션에 네 프로젝트가 있고 빌드가 오류 없이 끝난다</td><td class="pass">통과</td><td><code>dotnet sln list</code>가 네 프로젝트를 출력했고, <code>dotnet build</code>는 오류 0개·경고 0개·끝 코드 0.</td></tr>
+  <tr><td>R01-A2</td><td>두 테스트 프로젝트에서 MSTest 테스트가 실행되고 실패가 없다</td><td class="pass">통과</td><td><code>dotnet test</code>: Core.Tests 1건, Replay.Tests 2건 통과, 실패 0, 끝 코드 0. 두 프로젝트 파일에 <code>MSTest</code> <code>PackageReference</code>가 있고 <code>MSTest.Sdk</code>는 0건.</td></tr>
+  <tr><td>R01-A3</td><td>프로젝트 파일에 공통 속성·버전이 없고 props가 값을 정하며 출력이 net10.0이다</td><td class="pass">통과</td><td>네 <code>.csproj</code>에서 <code>TargetFramework</code>·<code>Nullable</code>·<code>ImplicitUsings</code>·<code>Version=</code> 검색 0건. props 두 파일에 값이 있고, <code>src/SC2AICommander.Replay/bin/Debug/</code> 아래 폴더는 <code>net10.0</code> 하나.</td></tr>
+  <tr><td>R01-A4</td><td>MPQ 왕복과 S2Protocol 최신 빌드 조회가 통과한다</td><td class="pass">통과</td><td><code>dotnet test tests/SC2AICommander.Replay.Tests/SC2AICommander.Replay.Tests.csproj</code>: 2건 통과, 실패 0, 끝 코드 0.</td></tr>
+  <tr><td>R01-A6</td><td>프로젝트 참조와 패키지 참조가 정해진 대로다</td><td class="pass">통과</td><td>reference: Replay → Core, Core.Tests → Core, Replay.Tests → Replay, Core 없음. 최상위 패키지: Replay에 Bizadm 두 개(1.0.0), 두 테스트 프로젝트에 MSTest 4.5.3, Core 없음.</td></tr>
+  <tr><td>R01-A5</td><td>README에 SDK 안내가 있고 적힌 명령이 통과한다</td><td class="pass">통과</td><td>README에 ".NET 10 이상 SDK" 문구가 있다. 적힌 <code>dotnet build SC2AICommander.NET.slnx</code> 끝 코드 0, <code>dotnet test SC2AICommander.NET.slnx</code> 끝 코드 0·실패 0.</td></tr>
+</table>
+
+<h2>정해야 할 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>자세히</h2>
+<details>
+  <summary><b>R01-A1</b> 빌드와 프로젝트 목록</summary>
+  <p>저장소 루트에서 <code>dotnet sln SC2AICommander.NET.slnx list</code>가 <code>src\SC2AICommander.Core\...</code>, <code>src\SC2AICommander.Replay\...</code>, <code>tests\SC2AICommander.Core.Tests\...</code>, <code>tests\SC2AICommander.Replay.Tests\...</code> 네 줄을 냈다(역슬래시, 같은 것으로 본다). <code>dotnet build SC2AICommander.NET.slnx</code>는 오류 0개, 끝 코드 0. 적힌 방법과 다르게 한 곳: <code>dotnet sln add --solution-folder</code>가 Git Bash에서 <code>/src/</code>를 경로로 바꿔 실패해, 태스크 단계 4가 허용한 대로 <code>.slnx</code>를 손으로 맞췄다.</p>
+</details>
+<details>
+  <summary><b>R01-A2, R01-A5</b> 테스트와 README 명령</summary>
+  <p><code>dotnet test SC2AICommander.NET.slnx</code>를 두 번(A2, A5) 실행했고 둘 다 끝 코드 0이다. Core.Tests 통과 1/전체 1, Replay.Tests 통과 2/전체 2, 실패 0, 건너뜀 0. 런타임 없음 오류나 테스트 0건은 나오지 않았다.</p>
+</details>
+<details>
+  <summary><b>R01-A3, R01-A4, R01-A6</b> 설정·패키지·참조</summary>
+  <p>A3의 검색은 <code>grep -rnE "TargetFramework|Nullable|ImplicitUsings|Version=" --include=*.csproj src tests</code>로 0건. A6은 네 프로젝트마다 <code>dotnet list &lt;프로젝트&gt; reference</code>와 <code>package</code>를 실행했다. Core는 참조와 패키지가 모두 없다.</p>
+</details>
+
+<h2>환경과 남긴 것</h2>
+<details>
+  <summary>확인한 환경, 끝난 뒤의 상태</summary>
+  <ul>
+    <li>.NET SDK 11.0.100, 런타임 Microsoft.NETCore.App 10.0.15·11.0.0, Windows 11, nuget.org에서 패키지 복원.</li>
+    <li>빌드 산출물(<code>bin/</code>, <code>obj/</code>)이 남아 있으며 <code>.gitignore</code>로 제외된다. MPQ 테스트의 임시 파일은 테스트가 지웠다.</li>
+  </ul>
+</details>
+
+</body>
+</html>

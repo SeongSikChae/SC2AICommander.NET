@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\SC2AICommander.Core\SC2AICommander.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Biz.Bizadm.MPQ.NET" />
+    <PackageReference Include="Biz.Bizadm.S2Protocol.NET" />
+  </ItemGroup>
+
+</Project>
