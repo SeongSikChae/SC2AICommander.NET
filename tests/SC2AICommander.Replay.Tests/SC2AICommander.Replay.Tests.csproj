@@ -12,4 +12,8 @@
     <ProjectReference Include="..\..\src\SC2AICommander.Replay\SC2AICommander.Replay.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="TestData\**\*.SC2Replay" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

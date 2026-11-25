@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>V01_01 리플레이 로더 구현</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin-top: 32px; border-bottom: 1px solid #d9dee4; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #d9dee4; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; white-space: nowrap; }
+  .pass { color: #0b7a3b; font-weight: 600; white-space: nowrap; }
+  .fail { color: #b42318; font-weight: 600; white-space: nowrap; }
+  .skip { color: #8a6100; font-weight: 600; white-space: nowrap; }
+  .summary { border: 1px solid #d9dee4; border-left: 6px solid #0b7a3b; background: #f7faf8; padding: 12px 16px; margin: 12px 0 20px; }
+  .summary.bad { border-left-color: #b42318; background: #fdf6f5; }
+  .summary.warn { border-left-color: #8a6100; background: #fdfaf2; }
+  .summary p { margin: 4px 0; }
+  .counts span { display: inline-block; margin-right: 16px; }
+  .meta { width: auto; font-size: 13px; color: #52606d; }
+  .meta th, .meta td { border: none; padding: 2px 12px 2px 0; background: none; }
+  details { border: 1px solid #d9dee4; border-radius: 4px; margin: 8px 0; padding: 0 12px; }
+  details[open] { padding-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+  summary b { margin-right: 8px; }
+  details p, details li { font-size: 14px; }
+  figure { margin: 12px 0; }
+  figure img { max-width: 100%; border: 1px solid #d9dee4; }
+  figcaption { font-size: 13px; color: #52606d; }
+</style>
+</head>
+<body>
+
+<h1>V01_01 리플레이 로더 구현</h1>
+
+<div class="summary">
+  <p><strong>수용 기준 여덟 개(R01-A1~R01-A8)가 모두 통과했다. 솔루션 전체 테스트도 실패 0, 끝 코드 0이다.</strong></p>
+  <p class="counts"><span class="pass">통과 8</span><span class="fail">미달 0</span><span class="skip">미확인 0</span></p>
+  <p>정해야 할 것: 없음</p>
+</div>
+
+<table class="meta">
+  <tr><th>태스크</th><td>T01_01</td></tr>
+  <tr><th>확인한 날짜</th><td>2026-11-25</td></tr>
+  <tr><th>확인한 커밋</th><td>56a6822 + 작업 트리</td></tr>
+  <tr><th>차수</th><td>1</td></tr>
+</table>
+
+<h2>판정</h2>
+<table>
+  <tr><th>ID</th><th>기준</th><th>결과</th><th>근거</th></tr>
+  <tr><td>R01-A1</td><td>실제 리플레이를 경로와 스트림으로 열면 기본 빌드·프로토콜 빌드가 모두 97563</td><td class="pass">통과</td><td><code>ReplayReaderOpenTests</code> 클래스 7건 통과. <code>RealReplayByPathAndStream</code>이 경로·스트림 모두 97563, 97563을 확인했다.</td></tr>
+  <tr><td>R01-A2</td><td>기본 빌드 97500 리플레이는 대체 없이 열면 빌드 미지원, 가장 가까운 아래 빌드로 열면 프로토콜 97425·기본 97500</td><td class="pass">통과</td><td>같은 클래스의 <code>UnknownBuildFallsBackToNearestLower</code> 통과. 대체 없음은 <code>UnsupportedBuild</code>, <code>NearestLower</code>는 97425·97500.</td></tr>
+  <tr><td>R01-A3</td><td>실제 리플레이의 메타데이터가 기대값과 같다</td><td class="pass">통과</td><td><code>ReplayInfoTests</code> 클래스 7건 통과. <code>RealReplayMetadata</code>가 맵 제목, 맵 파일, 게임 루프 44749, <code>Faster</code>, 1997.7초, 2026-08-17 <code>Utc</code>, 플레이어 2명(값·<code>Mmr</code> null)을 확인했다.</td></tr>
+  <tr><td>R01-A4</td><td>여러 빌드 합성 리플레이의 값 보존, MMR 짝짓기(슬롯 순서·슬롯 번호), 무승부·알 수 없음</td><td class="pass">통과</td><td>같은 클래스의 4개 메서드(빌드 3개 포함 6건) 통과. 26490은 <code>Mmr</code> null, 54518·97563은 넣은 3500. 슬롯 순서는 4000/3000/null, 슬롯 번호는 3000/4000/null, 결과 3은 <code>Tie</code>, 0은 <code>Unknown</code>.</td></tr>
+  <tr><td>R01-A5</td><td>종족 글자 여덟 개는 각 종족으로, <code>Terrano</code>는 알 수 없음으로 정해지고 원래 글자가 남는다</td><td class="pass">통과</td><td><code>RaceNameTests</code> 클래스 3건 통과(<code>NormalizesKnownNames</code>, <code>UnknownNameKeepsText</code>, 덧붙인 <code>IgnoresCaseAndSurroundingSpaces</code>).</td></tr>
+  <tr><td>R01-A6</td><td>이벤트 건수 165025·2162·5, 첫 트래커 이벤트, 사용자 ID, 지연 열거, 트래커 파일 없음은 0건</td><td class="pass">통과</td><td><code>ReplayEventTests</code> 클래스 3건 통과. 건수가 정확히 일치했고, 첫 이벤트 뒤를 <code>0xFF</code>로 바꾼 리플레이에서 첫 이벤트가 예외 없이 나왔다. 트래커 파일을 뺀 리플레이는 0건.</td></tr>
+  <tr><td>R01-A7</td><td>빌드별 읽을 수 있음 판정과 읽을 수 없는 이벤트 요청 시 예외</td><td class="pass">통과</td><td><code>EventAvailabilityTests</code> 클래스 7건 통과. 23260 모두 false, 24944 게임·메시지만 true, 26490 모두 true. 25000 → 프로토콜 24944에서 트래커 false·예외. 23000을 최신으로 열면 게임 false.</td></tr>
+  <tr><td>R01-A8</td><td>손상·빌드 미지원이 <code>ReplayLoadException</code>과 구분 값·내부 예외로 나온다</td><td class="pass">통과</td><td><code>ReplayLoadErrorTests</code> 클래스 5건 통과. 잘린 details는 <code>Corrupted</code>·<code>CorruptedReplayException</code>, 1000바이트 파일은 <code>Corrupted</code>·<code>InvalidDataException</code>, details 없음은 <code>FileNotFoundException</code>, 97500은 <code>UnsupportedBuild</code>·<code>UnsupportedProtocolException</code>·기본 빌드 97500.</td></tr>
+</table>
+
+<h2>정해야 할 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>자세히</h2>
+<details>
+  <summary><b>R01-A1</b> 실제 리플레이를 경로·스트림으로 열기</summary>
+  <p>명령: <code>dotnet test tests/SC2AICommander.Replay.Tests/SC2AICommander.Replay.Tests.csproj --filter "FullyQualifiedName~ReplayReaderOpenTests"</code>. 7건 통과(<code>RealReplayByPathAndStream</code>, <code>UnknownBuildFallsBackToNearestLower</code>과 덧붙인 <code>DefaultFallbackIsNone</code>, <code>LatestFallbackUsesLatestProtocol</code>, <code>MissingPathThrowsIoExceptionUnwrapped</code>, <code>MembersThrowAfterDispose</code>, <code>LeaveOpenKeepsStreamUsable</code>). 끝 코드 0. 테스트 데이터 파일 크기는 824655바이트.</p>
+</details>
+<details>
+  <summary><b>R01-A2</b> 대체 정책</summary>
+  <p>같은 명령의 <code>UnknownBuildFallsBackToNearestLower</code>. 합성 리플레이(<code>SyntheticReplay.Build(97425, 97500, …)</code>)를 대체 없이 열면 <code>UnsupportedBuild</code>, <code>NearestLower</code>로 열면 <code>ProtocolBuild</code> 97425·<code>BaseBuild</code> 97500. 끝 코드 0.</p>
+</details>
+<details>
+  <summary><b>R01-A3</b> 실제 리플레이 메타데이터</summary>
+  <p>명령: <code>dotnet test … --filter "FullyQualifiedName~ReplayInfoTests"</code>. 7건 통과, 끝 코드 0. <code>RealReplayMetadata</code>는 <code>MapTitle</code> <code>아크로폴리스 - 래더</code>, <code>MapFileName</code> <code>AcropolisLE.SC2Map</code>, <code>GameLoops</code> 44749, <code>GameSpeed</code> <code>Faster</code>, <code>RealTime</code> 1997.7초(소수 첫째 자리 반올림), <code>PlayedAtUtc</code> 2026-08-17·<code>Utc</code>, 플레이어 2명(<code>로컬 플레이어</code> 테란·승리·팀 0·사람, <code>인공지능 칸 (쉬움)</code> 테란·패배·팀 1·컴퓨터, 둘 다 <code>Mmr</code> null)을 확인한다.</p>
+</details>
+<details>
+  <summary><b>R01-A4</b> 합성 빌드별 값, MMR 짝짓기, 결과</summary>
+  <p>같은 명령. <code>SyntheticBuildsKeepValues</code>는 26490·54518·97563 각각에서 맵 제목·게임 루프·게임 속도·플레이어 이름·결과·팀이 그대로 나옴을 확인하고, 26490은 <code>Mmr</code> null(칸 없음), 나머지는 넣은 3500을 확인한다. <code>MmrPairsByLobbySlotOrder</code>는 슬롯 순서 [사람(사용자 1), 관전자(사용자 2), 사람(사용자 0), 컴퓨터]와 평점 [3000, 4000, 5000]에서 0번 4000, 1번 3000, 컴퓨터 null(관전자 슬롯이 건너뛰어짐을 함께 확인). <code>MmrPairsByWorkingSetSlotId</code>는 슬롯 번호가 슬롯 목록 위치와 반대인 데이터에서 0번 3000, 1번 4000, 컴퓨터 null. <code>ResultTieAndUnknown</code>은 결과 3이 <code>Tie</code>, 0이 <code>Unknown</code>.</p>
+  <p>적힌 방법과 다르게 한 곳: 슬롯 순서 시험에 관전자 슬롯 하나를 더 넣어 관전자 제외 규칙도 함께 확인했다(기준 문장의 값은 그대로 나온다). 합성 사용자 초기 데이터에는 빈 배열이 인코딩되지 않는 선택 칸(<code>ClanLogo</code>)이 있어 그 칸을 null로 두었다(테스트 데이터만 고침).</p>
+  <p>빌드 연도 구분 확인(2026-11-25, 공개 패치 기록 검색): 54518은 패치 3.15.0(2017년 6월 20일)이라 2016~2020년이다. 26490은 패치 2.0.11(빌드 26825, 2013년 8월)보다 앞선 빌드라 2016년 이전이다. 97563은 패치 5.0.16(빌드 97364)보다 뒤이고 5.0.14가 2024년 11월에 나왔으므로 2021년 이후다. 근거는 Liquipedia 패치 목록·Patch 2.0.11 문서와 Blizzard의 5.0.14 패치 노트 검색 결과이며, 빌드 번호가 패치 순서대로 커진다는 점에 기대어 판단했다.</p>
+</details>
+<details>
+  <summary><b>R01-A5</b> 종족 이름표</summary>
+  <p>명령: <code>dotnet test … --filter "FullyQualifiedName~RaceNameTests"</code>. 3건 통과, 끝 코드 0. 합성 97563 리플레이에 플레이어 여덟 명을 넣어 <code>Terran</code>·<code>Zerg</code>·<code>Protoss</code>·<code>Random</code>·<code>테란</code>·<code>저그</code>·<code>프로토스</code>·<code>무작위</code>가 각각 맞는 종족으로, <code>Terrano</code>는 <code>Unknown</code>으로 나오고 <code>RaceText</code>가 넣은 글자와 같음을 확인했다. 덧붙인 시험으로 대소문자·앞뒤 공백 무시도 확인했다.</p>
+</details>
+<details>
+  <summary><b>R01-A6</b> 이벤트 열거</summary>
+  <p>명령: <code>dotnet test … --filter "FullyQualifiedName~ReplayEventTests"</code>. 3건 통과, 끝 코드 0. <code>RealReplayEventCounts</code>: 게임 165025, 트래커 2162, 메시지 5건. 첫 트래커 이벤트는 <code>NNet.Replay.Tracker.SPlayerSetupEvent</code>·게임 루프 0, 트래커 <code>UserId</code>는 모두 null, 게임·메시지 <code>UserId</code>는 모두 값 있음, 게임 이벤트 게임 루프는 줄지 않음. <code>FirstEventSurvivesLaterCorruption</code>: 트래커 파일의 48바이트 뒤를 <code>0xFF</code>로 바꿔 만든 리플레이에서 첫 이벤트가 같은 이름·게임 루프로 나오고, 끝까지 열거하면 <code>ReplayLoadException</code>이 나 손상이 실제임을 확인했다. 다음 이벤트를 꺼낸 뒤에도 먼저 꺼낸 이벤트의 이름·게임 루프가 그대로다. <code>MissingTrackerFileIsEmpty</code>: 트래커 파일을 뺀 리플레이에서 <code>CanReadTrackerEvents</code> true, 열거 0건, 예외 없음.</p>
+</details>
+<details>
+  <summary><b>R01-A7</b> 이벤트 읽기 가능 여부</summary>
+  <p>명령: <code>dotnet test … --filter "FullyQualifiedName~EventAvailabilityTests"</code>. 7건 통과, 끝 코드 0. <code>FlagsByBuild</code> 23260(false·false·false), 24944(게임 true·트래커 false·메시지 true), 26490(모두 true). <code>UnavailableEventsThrow</code>는 23260에서 세 종류 모두 호출 즉시(열거 전) <code>ReplayEventsUnavailableException</code>과 맞는 <code>Kind</code>. <code>MissingTrackerFileStillThrowsOnOldBuild</code>는 이벤트 파일이 없는 24944에서 트래커 요청 시 같은 예외, 게임 이벤트는 0건. <code>FallbackToOldProtocolDisablesTracker</code>는 기본 빌드 25000을 <code>NearestLower</code>로 열어 <code>ProtocolBuild</code> 24944, 트래커 false, 요청 시 예외. <code>LatestOnOldReplayDisablesGame</code>은 기본 빌드 23000을 <code>Latest</code>로 열어 게임·메시지 false, 게임 요청 시 예외.</p>
+</details>
+<details>
+  <summary><b>R01-A8</b> 손상과 빌드 미지원</summary>
+  <p>명령: <code>dotnet test … --filter "FullyQualifiedName~ReplayLoadErrorTests"</code>. 5건 통과, 끝 코드 0. details 절반 자르기: <code>Info</code>가 <code>Corrupted</code>, 내부 <code>CorruptedReplayException</code>, <code>BaseBuild</code> 97563. 앞 1000바이트 스트림: <code>Open</code>이 <code>Corrupted</code>, 내부 <code>InvalidDataException</code>. details 없음: <code>Corrupted</code>, 내부 <code>FileNotFoundException</code>. 97500 대체 없음: <code>UnsupportedBuild</code>, 내부 <code>UnsupportedProtocolException</code>, <code>BaseBuild</code> 97500. 개발용 <code>CorruptedCompressionWhileEnumerating</code>(기준 판정에는 쓰지 않음)도 통과: 게임 이벤트 파일만 남겨 다시 묶은 리플레이의 중간 64바이트를 <code>0xFF</code>로 바꾸고 열거하면 <code>ReplayLoadException</code>(<code>Corrupted</code>)이 나며 내부 예외가 <code>CorruptedReplayException</code>이나 <code>InvalidDataException</code>이다.</p>
+</details>
+
+<h2>측정</h2>
+<table>
+  <tr><th>실행</th><th>걸린 시간</th><th>결과</th></tr>
+  <tr><td><code>dotnet test SC2AICommander.NET.slnx</code></td><td>코어 테스트 63ms, 리플레이 테스트 6초</td><td>끝 코드 0. 코어 1건 통과, 리플레이 34건 통과(앞 태스크의 <code>PackageSmokeTests</code> 2건과 코어 1건 포함), 실패 0, 건너뜀 0</td></tr>
+</table>
+
+<h2>확인하지 못한 것</h2>
+<ul>
+  <li>패키지가 다음 이벤트를 읽을 때 앞 이벤트의 본문(<code>Body</code>) 객체를 다시 쓰는지는 확인하지 못했다. <code>ReplayEvent</code>는 이름·게임 루프 등을 값으로 복사하므로 그 칸들은 영향이 없고, 시험은 이 값들이 유지됨을 보았다. <code>Body</code> 객체의 재사용은 보지 않았다.</li>
+  <li>빈 슬롯 규칙(<code>Control</code>이 2·3이 아닌 슬롯은 건너뜀)은 실제 리플레이에서 <code>Control</code> 2와 3만 보았고 그 밖의 값은 실제 데이터로 확인하지 못했다. 합성 데이터로만 확인했다.</li>
+</ul>
+
+<h2>환경과 남긴 것</h2>
+<details>
+  <summary>확인한 환경, 끝난 뒤의 상태</summary>
+  <ul>
+    <li>Windows 11, .NET SDK 11.0.100, 대상 <code>net10.0</code>, MSTest 4.5.3. 저장소 루트에서 실행.</li>
+    <li>커밋·push는 하지 않았다. 작업 트리에 새 파일과 수정이 남아 있다.</li>
+    <li>실제 리플레이(824655바이트)를 <code>tests/SC2AICommander.Replay.Tests/TestData/replay-97563.SC2Replay</code>로 복사했다.</li>
+  </ul>
+</details>
+
+<h2>앞 차수</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+</body>
+</html>
