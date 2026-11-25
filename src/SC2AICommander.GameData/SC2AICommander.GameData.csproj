@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\game-data-97563.json" LogicalName="SC2AICommander.GameData.game-data-97563.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SC2AICommander.GameData.Tests" />
+  </ItemGroup>
+
+</Project>

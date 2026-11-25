@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SC2AICommander.GameData\SC2AICommander.GameData.csproj" />
+    <ProjectReference Include="..\..\src\SC2AICommander.Replay\SC2AICommander.Replay.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\src\SC2AICommander.GameData\Data\game-data-97563.json" Link="TestData\game-data-97563.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SC2AICommander.Replay.Tests\TestData\replay-97563.SC2Replay" Link="TestData\replay-97563.SC2Replay" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
