@@ -51,7 +51,22 @@ internal static class ReplayMetadataReader
             speed,
             TimeSpan.FromSeconds(gameLoops / (16.0 * Multiplier(speed))),
             PlayedAt(details.TimeUTC),
-            players);
+            players,
+            ReadCacheHandles(details));
+    }
+
+    private static List<CacheHandle> ReadCacheHandles(IDetails details)
+    {
+        var handles = new List<CacheHandle>();
+        foreach (var bytes in details.CacheHandles ?? [])
+        {
+            if (CacheHandle.TryParse(bytes) is { } handle)
+            {
+                handles.Add(handle);
+            }
+        }
+
+        return handles;
     }
 
     private static int? ReadMmr(

@@ -107,6 +107,9 @@ internal static class SyntheticReplay
         Set(details, "PlayerList", array);
     }
 
+    /// <summary>Replaces the details cache handles with <paramref name="handles"/> (any byte lengths).</summary>
+    public static void SetCacheHandles(object details, params byte[][] handles) => Set(details, "CacheHandles", handles);
+
     /// <summary>Sets lobby slots and the rating of each user (index = user id; null = no rating).</summary>
     public static void SetLobby(object initData, IReadOnlyList<SyntheticSlot> slots, IReadOnlyList<int?> ratings)
     {

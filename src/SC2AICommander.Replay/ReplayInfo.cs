@@ -12,7 +12,8 @@ public sealed class ReplayInfo
         GameSpeed gameSpeed,
         TimeSpan realTime,
         DateTime? playedAtUtc,
-        IReadOnlyList<ReplayPlayer> players)
+        IReadOnlyList<ReplayPlayer> players,
+        IReadOnlyList<CacheHandle> cacheHandles)
     {
         BaseBuild = baseBuild;
         ProtocolBuild = protocolBuild;
@@ -23,6 +24,7 @@ public sealed class ReplayInfo
         RealTime = realTime;
         PlayedAtUtc = playedAtUtc;
         Players = players;
+        CacheHandles = cacheHandles;
     }
 
     public int BaseBuild { get; }
@@ -42,4 +44,6 @@ public sealed class ReplayInfo
     public DateTime? PlayedAtUtc { get; }
 
     public IReadOnlyList<ReplayPlayer> Players { get; }
+
+    public IReadOnlyList<CacheHandle> CacheHandles { get; }
 }
