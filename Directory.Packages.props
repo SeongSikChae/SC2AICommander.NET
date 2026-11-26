@@ -5,6 +5,8 @@
   <ItemGroup>
     <PackageVersion Include="Biz.Bizadm.MPQ.NET" Version="1.0.0" />
     <PackageVersion Include="Biz.Bizadm.S2Protocol.NET" Version="1.0.0" />
+    <PackageVersion Include="Google.Protobuf" Version="3.36.2" />
+    <PackageVersion Include="Grpc.Tools" Version="2.85.0" />
     <PackageVersion Include="MSTest" Version="4.5.3" />
   </ItemGroup>
 </Project>
