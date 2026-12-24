@@ -1,0 +1,29 @@
+name = "production-timing"
+
+[[lean_lib]]
+name = "ProductionTiming"
+roots = ["ProductionTiming.Basic", "ProductionTiming.Finish", "ProductionTiming.Progress", "ProductionTiming.Schedule"]
+
+[[lean_lib]]
+name = "Conformance"
+roots = ["Conformance.Oracle", "Conformance.Link"]
+
+[[lean_lib]]
+name = "Oracles"
+roots = ["Oracles.Wire", "Oracles.Generate"]
+
+[[lean_exe]]
+name = "oracle-R03-R1"
+root = "Oracles.R03R1"
+
+[[lean_exe]]
+name = "oracle-R03-R2"
+root = "Oracles.R03R2"
+
+[[lean_exe]]
+name = "oracle-R03-R3"
+root = "Oracles.R03R3"
+
+[[lean_exe]]
+name = "model-adapter"
+root = "Oracles.ModelAdapter"
