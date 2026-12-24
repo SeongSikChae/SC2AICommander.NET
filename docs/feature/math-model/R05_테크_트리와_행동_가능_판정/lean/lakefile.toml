@@ -1,0 +1,25 @@
+name = "tech-tree"
+
+[[lean_lib]]
+name = "TechTree"
+roots = ["TechTree.Basic", "TechTree.Catalog", "TechTree.Methods", "TechTree.Availability"]
+
+[[lean_lib]]
+name = "Conformance"
+roots = ["Conformance.Oracle", "Conformance.Link"]
+
+[[lean_lib]]
+name = "Oracles"
+roots = ["Oracles.Wire", "Oracles.Generate"]
+
+[[lean_exe]]
+name = "oracle-R05-R1"
+root = "Oracles.R05R1"
+
+[[lean_exe]]
+name = "oracle-R05-R2"
+root = "Oracles.R05R2"
+
+[[lean_exe]]
+name = "model-adapter"
+root = "Oracles.ModelAdapter"
