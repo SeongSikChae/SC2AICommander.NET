@@ -1,0 +1,37 @@
+name = "resource-ledger"
+
+[[lean_lib]]
+name = "ResourceLedger"
+roots = ["ResourceLedger.Basic", "ResourceLedger.Run", "ResourceLedger.OrderCost", "ResourceLedger.Refund", "ResourceLedger.Affordable", "ResourceLedger.SupplyVerdict"]
+
+[[lean_lib]]
+name = "Conformance"
+roots = ["Conformance.Oracle", "Conformance.Link"]
+
+[[lean_lib]]
+name = "Oracles"
+roots = ["Oracles.Wire", "Oracles.Generate"]
+
+[[lean_exe]]
+name = "oracle-R02-R1"
+root = "Oracles.R02R1"
+
+[[lean_exe]]
+name = "oracle-R02-R2"
+root = "Oracles.R02R2"
+
+[[lean_exe]]
+name = "oracle-R02-R3"
+root = "Oracles.R02R3"
+
+[[lean_exe]]
+name = "oracle-R02-R4"
+root = "Oracles.R02R4"
+
+[[lean_exe]]
+name = "oracle-R02-R5"
+root = "Oracles.R02R5"
+
+[[lean_exe]]
+name = "model-adapter"
+root = "Oracles.ModelAdapter"
