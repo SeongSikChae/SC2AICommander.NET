@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>V01_01 유닛 생애 모델과 오라클</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin-top: 32px; border-bottom: 1px solid #d9dee4; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #d9dee4; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; white-space: nowrap; }
+  .pass { color: #0b7a3b; font-weight: 600; white-space: nowrap; }
+  .fail { color: #b42318; font-weight: 600; white-space: nowrap; }
+  .skip { color: #8a6100; font-weight: 600; white-space: nowrap; }
+  .summary { border: 1px solid #d9dee4; border-left: 6px solid #0b7a3b; background: #f7faf8; padding: 12px 16px; margin: 12px 0 20px; }
+  .summary.bad { border-left-color: #b42318; background: #fdf6f5; }
+  .summary.warn { border-left-color: #8a6100; background: #fdfaf2; }
+  .summary p { margin: 4px 0; }
+  .counts span { display: inline-block; margin-right: 16px; }
+  .meta { width: auto; font-size: 13px; color: #52606d; }
+  .meta th, .meta td { border: none; padding: 2px 12px 2px 0; background: none; }
+  details { border: 1px solid #d9dee4; border-radius: 4px; margin: 8px 0; padding: 0 12px; }
+  details[open] { padding-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+  summary b { margin-right: 8px; }
+  details p, details li { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>V01_01 유닛 생애 모델과 오라클</h1>
+
+<div class="summary">
+  <p><strong>수용 기준 12개가 모두 통과했다. 네 정리는 표준 공리만으로 증명되어 있고, 네 오라클은 모델의 출력을 통과시키며 일부러 넣은 잘못 34개를 모두 불일치로 판정했다.</strong></p>
+  <p class="counts"><span class="pass">통과 12</span><span class="fail">미달 0</span><span class="skip">미확인 0</span></p>
+  <p>정해야 할 것: 없음</p>
+</div>
+
+<table class="meta">
+  <tr><th>태스크</th><td>T01_01</td></tr>
+  <tr><th>확인한 날짜</th><td>2026-12-24</td></tr>
+  <tr><th>확인한 커밋</th><td>3857a32 + 작업 트리</td></tr>
+  <tr><th>차수</th><td>2</td></tr>
+</table>
+
+<h2>판정</h2>
+<table>
+  <tr><th>ID</th><th>기준</th><th>결과</th><th>근거</th></tr>
+  <tr><td>R01-A1</td><td>R01-R1의 정리가 표준 공리만으로 증명되어 있다.</td><td class="pass">통과</td><td>빌드 2번 모두 종료 0·경고 0. 정리와 오라클 진입점의 공리는 <code>propext</code>·<code>Classical.choice</code>·<code>Quot.sound</code>뿐이고, 연결 검사는 <code>link ok</code> 2줄, 판정은 3,000건 불일치 0.</td></tr>
+  <tr><td>R01-A2</td><td>R01-R1의 오라클은 정리의 관계로 판정하고 모델의 출력을 통과시킨다.</td><td class="pass">통과</td><td><code>Check/R01R1.lean</code>에서 두 검사 줄을 읽었고 검사는 종료 0. 모델 어댑터의 출력은 3,000건 불일치 0, 종료 0.</td></tr>
+  <tr><td>R01-A3</td><td>R01-R1의 오라클은 적어 둔 잘못을 모두 불일치로 판정한다.</td><td class="pass">통과</td><td>잘못 12개가 모두 판정 종료 1(불일치 272~2,137건), 잘못 없는 실행은 0건. 계산을 태스크의 표와 대조해 같음을 확인했다.</td></tr>
+  <tr><td>R01-A4</td><td>R01-R2의 정리가 표준 공리만으로 증명되어 있다.</td><td class="pass">통과</td><td>빌드 종료 0·경고 0, 정리와 진입점의 공리는 위 셋뿐, <code>link ok</code> 2줄, 3,000건 불일치 0.</td></tr>
+  <tr><td>R01-A5</td><td>R01-R2의 오라클은 정리의 관계로 판정하고 모델의 출력을 통과시킨다.</td><td class="pass">통과</td><td><code>Check/R01R2.lean</code>에서 두 검사 줄을 읽었고 검사는 종료 0. 모델 출력은 3,000건 불일치 0.</td></tr>
+  <tr><td>R01-A6</td><td>R01-R2의 오라클은 적어 둔 잘못을 모두 불일치로 판정한다.</td><td class="pass">통과</td><td>잘못 5개가 모두 종료 1(2,726~2,861건), 잘못 없는 실행은 0건. 계산이 표와 같다.</td></tr>
+  <tr><td>R01-A7</td><td>R01-R3의 정리가 표준 공리만으로 증명되어 있다.</td><td class="pass">통과</td><td>빌드 종료 0·경고 0, 정리와 진입점의 공리는 위 셋뿐, <code>link ok</code> 2줄, 3,000건 불일치 0.</td></tr>
+  <tr><td>R01-A8</td><td>R01-R3의 오라클은 정리의 관계로 판정하고 모델의 출력을 통과시킨다.</td><td class="pass">통과</td><td><code>Check/R01R3.lean</code>에서 두 검사 줄을 읽었고 검사는 종료 0. 모델 출력은 3,000건 불일치 0.</td></tr>
+  <tr><td>R01-A9</td><td>R01-R3의 오라클은 적어 둔 잘못을 모두 불일치로 판정한다.</td><td class="pass">통과</td><td>잘못 9개가 모두 종료 1(55~2,429건), 잘못 없는 실행은 0건. 계산이 표와 같다.</td></tr>
+  <tr><td>R01-A10</td><td>R01-R4의 정리가 표준 공리만으로 증명되어 있다.</td><td class="pass">통과</td><td>빌드 종료 0·경고 0, 정리와 진입점의 공리는 위 셋뿐, <code>link ok</code> 2줄, 3,000건 불일치 0.</td></tr>
+  <tr><td>R01-A11</td><td>R01-R4의 오라클은 정리의 관계로 판정하고 모델의 출력을 통과시킨다.</td><td class="pass">통과</td><td><code>Check/R01R4.lean</code>에서 두 검사 줄을 읽었고 검사는 종료 0. 모델 출력은 3,000건 불일치 0.</td></tr>
+  <tr><td>R01-A12</td><td>R01-R4의 오라클은 적어 둔 잘못을 모두 불일치로 판정한다.</td><td class="pass">통과</td><td>잘못 8개가 모두 종료 1(2,129~2,723건), 잘못 없는 실행은 0건. 계산이 표와 같다.</td></tr>
+</table>
+
+<h2>정해야 할 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>자세히</h2>
+<details>
+  <summary><b>R01-A1·A4·A7·A10</b> 정리와 공리</summary>
+  <p>T01_01 "검증 방법"의 공통 순서를 pwsh 한 세션에서 그대로 실행했다. 네 요구사항 모두 다음이 나왔다.</p>
+  <ul>
+    <li><code>lake build</code> 2번: <code>build exit=0 warnings=0</code></li>
+    <li>정리 <code>«R01-R1»</code>~<code>«R01-R4»</code>와 각 오라클의 <code>main</code>: <code>depends on axioms: [propext, Classical.choice, Quot.sound]</code>, 종료 0</li>
+    <li><code>Conformance/Oracle.lean</code>, <code>Conformance/Link.lean</code>: 도구 폴더의 원본과 해시가 같음</li>
+    <li>입력 생성(시드 7, 3,000건, 크기 상한 30), 모델 어댑터, 판정: 모두 종료 0, <code>cases=3000 mismatches=0</code></li>
+    <li>생성한 네 입력의 소유자 값은 1, 2, 16(중립)뿐이고 세 값이 모두 나옴</li>
+  </ul>
+</details>
+<details>
+  <summary><b>R01-A2·A5·A8·A11</b> 오라클과 정리의 연결</summary>
+  <p><code>Check/R01R1.lean</code>~<code>Check/R01R4.lean</code>을 읽었다. 각 파일에 <code>#require_relation</code>(관계와 모델이 차례로 <code>IsStateAt</code>·<code>stateAt</code>, <code>IsTally</code>·<code>tally</code>, <code>IsUnmatched</code>·<code>unmatched</code>, <code>IsDiff</code>·<code>diff</code>)와 <code>#require_oracle main</code>이 태스크의 표대로 있다. 네 검사 모두 <code>link ok</code> 2줄, 종료 0.</p>
+</details>
+<details>
+  <summary><b>R01-A3·A6·A9·A12</b> 일부러 넣은 잘못 34개</summary>
+  <p>T01_01 "검증 방법"의 잘못 실행을 공통 순서와 같은 세션에서 실행했다. <code>Oracles.FaultAdapter</code> 빌드는 종료 0·경고 0이고, 34개 모두 어댑터 종료 0, 판정 종료 1이며 불일치 수는 0보다 크고 3,000보다 작다.</p>
+  <table>
+    <tr><th>요구사항</th><th>잘못 = 불일치 건수</th></tr>
+    <tr><td>R01-R1</td><td>skip-loop-t 936, all-loops 2137, reverse-same-loop 515, index-only 1529, born-overwrites 949, init-overwrites 972, no-rebirth 272, type-change-creates 1265,ignore-type-change 508, ignore-owner-change 493, drop-incomplete 1779, incomplete-as-complete 1779</td></tr>
+    <tr><td>R01-R2</td><td>drop-incomplete 2726, merge-complete 2726, ignore-owner 2861, repeat-kind 2861, absent-kind 2851</td></tr>
+    <tr><td>R01-R3</td><td>report-nothing 2429, all-loops 2227, reverse-order 2011, once-per-event 55, skip-done-on-complete 434, skip-born-on-live 1035, skip-init-on-live 1071, report-type-change-of-building 388, index-only 1596</td></tr>
+    <tr><td>R01-R4</td><td>index-only 2650, completed-only-from-building 2176, completed-only-new 2205, completed-again 2129, created-skips-incomplete 2137, died-skips-incomplete 2224, type-change-as-death 2723, owner-change-as-creation 2680</td></tr>
+  </table>
+  <p><code>ignore-owner</code>가 내는 소유자 0은 입력에 없는 값이라, 수 목록이 비지 않는 입력 2,861건이 모두 불일치다. 소유자를 합친 것만으로도 걸리는지 보려고 임시 복사본에서 내는 소유자를 1로 바꿔 돌렸고, 2,779건이 불일치였다.</p>
+  <p><code>Oracles/FaultAdapter.lean</code>의 34개 계산을 태스크 단계 2의 표, <code>UnitLifecycle</code>의 모델과 대조해 읽었다. 각 잘못은 표에 적은 것 하나만 모델과 다르다.</p>
+  <p><code>index-only</code>가 쓰는 <code>advanceByIndex</code>, <code>diffByIndex</code>는 실행으로도 대조했다. 위 입력의 모든 태그에 2<sup>18</sup>을 곱해(순서는 그대로이고 index가 태그마다 다름) 돌리면 R01-R1, R01-R3, R01-R4의 출력이 모델 어댑터의 출력과 바이트까지 같고 각 3,000건 불일치 0이다. <code>none</code>의 출력도 네 요구사항 모두 모델 어댑터의 출력과 바이트가 같다.</p>
+</details>
+<details>
+  <summary><b>계약</b> 명령의 오류 처리(C01-I1, C01-I2)</summary>
+  <ul>
+    <li>모델 어댑터: 둘째 줄이 해석되지 않는 입력은 종료 2이고 출력 파일이 생기지 않음. 요구사항 인자 <code>R01-R9</code>도 종료 2. 출력에는 BOM과 CR이 없음</li>
+    <li>잘못 어댑터: 없는 잘못 이름은 종료 2이고 출력 파일이 생기지 않음</li>
+    <li>오라클 <code>check</code>: 해석되지 않는 입력 줄, 게임 루프가 줄어드는 입력 줄은 종료 2</li>
+  </ul>
+</details>
+
+<h2>측정</h2>
+<table>
+  <tr><th>실행</th><th>걸린 시간</th><th>결과</th></tr>
+  <tr><td>공통 순서(앞서 빌드한 결과가 있고 입력 생성기에 기대는 모듈만 다시 빌드)</td><td>14초</td><td>네 요구사항 모두 기대 결과와 같음</td></tr>
+  <tr><td>공통 순서와 잘못 실행 전체</td><td>61초</td><td>잘못 34개 불일치, 잘못 없는 실행 4개 통과</td></tr>
+  <tr><td><code>lean/</code>의 소스만 임시 폴더에 복사해 처음부터 빌드</td><td>4초</td><td>종료 0, 경고 0, 실행 파일 5개가 생김</td></tr>
+</table>
+
+<h2>확인하지 못한 것</h2>
+<ul>
+  <li>없음. .NET 구현의 판정은 D01_06대로 이 태스크의 대상이 아니며, 이 결과는 .NET 구현이 맞다는 증거가 아니다.</li>
+</ul>
+
+<h2>환경과 남긴 것</h2>
+<details>
+  <summary>확인한 환경, 끝난 뒤의 상태</summary>
+  <ul>
+    <li>Windows 11, pwsh 7.7.1, Lean 4.37.1(도구 문서 <code>lean-4.37.1</code>의 설치), 공용 파일 원본은 도구 문서 <code>lean-conformance</code>의 폴더</li>
+    <li><code>lean/</code>의 소스 파일 25개는 확인 전후의 해시가 같음. 생성한 입력·출력과 복사본 빌드는 사용자 임시 폴더의 <code>r01-verify</code>에만 있음</li>
+    <li>SC2는 쓰지 않음</li>
+  </ul>
+</details>
+
+<h2>앞 차수</h2>
+<ul>
+  <li>1차(2026-12-24): 통과 12, 미달 0, 미확인 0. 2차는 입력 생성기의 소유자를 0·1·2에서 1·2·16으로 바꾼 뒤 다시 확인한 것이며, 판정은 같고 불일치 건수는 <code>type-change-creates</code>(1,248 → 1,265)와 <code>ignore-owner</code>(2,779 → 2,861)만 달라졌다.</li>
+</ul>
+
+</body>
+</html>

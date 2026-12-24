@@ -1,0 +1,33 @@
+name = "unit-lifecycle"
+
+[[lean_lib]]
+name = "UnitLifecycle"
+roots = ["UnitLifecycle.Basic", "UnitLifecycle.StateAt", "UnitLifecycle.Tally", "UnitLifecycle.Unmatched", "UnitLifecycle.Diff"]
+
+[[lean_lib]]
+name = "Conformance"
+roots = ["Conformance.Oracle", "Conformance.Link"]
+
+[[lean_lib]]
+name = "Oracles"
+roots = ["Oracles.Wire", "Oracles.Generate", "Oracles.Run", "Oracles.FaultAdapter"]
+
+[[lean_exe]]
+name = "oracle-R01-R1"
+root = "Oracles.R01R1"
+
+[[lean_exe]]
+name = "oracle-R01-R2"
+root = "Oracles.R01R2"
+
+[[lean_exe]]
+name = "oracle-R01-R3"
+root = "Oracles.R01R3"
+
+[[lean_exe]]
+name = "oracle-R01-R4"
+root = "Oracles.R01R4"
+
+[[lean_exe]]
+name = "model-adapter"
+root = "Oracles.ModelAdapter"
