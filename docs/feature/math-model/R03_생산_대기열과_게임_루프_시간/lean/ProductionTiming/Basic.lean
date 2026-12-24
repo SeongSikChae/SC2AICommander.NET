@@ -48,6 +48,24 @@ theorem workAfter_succ (spans : List Span) (loop count : Nat) :
     rw [workAfter, ih, workAfter, show loop + (count + 1) + 1 = loop + 1 + count + 1 by omega]
     omega
 
+/-- `done` plus the work of the `count` loops that follow `loop`, without using more stack for more
+loops. -/
+def addWork (spans : List Span) : (count loop done : Nat) → Nat
+  | 0, _, done => done
+  | count + 1, loop, done => addWork spans count (loop + 1) (done + speedAt spans (loop + 1))
+
+theorem addWork_eq (spans : List Span) (count loop done : Nat) :
+    addWork spans count loop done = done + workAfter spans loop count := by
+  induction count generalizing loop done with
+  | zero => simp [addWork, workAfter]
+  | succ count ih => rw [addWork, ih, workAfter_succ, Nat.add_assoc]
+
+def workAfterFast (spans : List Span) (loop count : Nat) : Nat := addWork spans count loop 0
+
+@[csimp] theorem workAfter_eq_workAfterFast : @workAfter = @workAfterFast := by
+  funext spans loop count
+  rw [workAfterFast, addWork_eq, Nat.zero_add]
+
 theorem workAfter_mono (spans : List Span) (loop : Nat) {m n : Nat} (h : m ≤ n) :
     workAfter spans loop m ≤ workAfter spans loop n := by
   induction n with

@@ -25,7 +25,7 @@ def genTotal (seed maxLoops : Nat) : Nat :=
 
 theorem genTotal_pos (seed maxLoops : Nat) : 0 < genTotal seed maxLoops := Nat.le_max_left _ _
 
-/-- `count` spans apart from each other, the first one beginning at `loop` or soon after. -/
+/-- `count` spans in loop order that do not overlap, covering only loops later than `loop`. -/
 def genSpans : (count seed loop : Nat) → List Span
   | 0, _, _ => []
   | count + 1, seed, loop =>
@@ -71,7 +71,7 @@ def events (placed : List Placed) : List Nat :=
     | .aborted start => [start, p.1.cancelled.getD 0]
     | .finished start finish => [start, finish]
 
-/-- The loop `loop` itself, or one near an event that is not before it. -/
+/-- A loop not before `loop`: near an event after it, or one of a few from `loop` on when there is none. -/
 def nearEvent (seed loop : Nat) (placed : List Placed) : Nat :=
   let s1 := nextSeed seed
   let later := (events placed).filter (loop < ·)

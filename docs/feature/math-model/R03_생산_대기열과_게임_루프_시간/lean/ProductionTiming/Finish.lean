@@ -8,9 +8,6 @@ def IsFinish (i : Item) (finish : Nat) : Prop :=
   i.done + workAfter i.spans i.loop (finish - 1 - i.loop) < i.total ∧
   i.total ≤ i.done + workAfter i.spans i.loop (finish - i.loop)
 
-instance (i : Item) (finish : Nat) : Decidable (IsFinish i finish) := by
-  unfold IsFinish; infer_instance
-
 /-- Goes loop by loop from `loop`, where `done` is finished, for at most `fuel` loops. -/
 def stepToFinish (spans : List Span) (total : Nat) : (fuel loop done : Nat) → Nat
   | 0, loop, _ => loop
@@ -18,7 +15,7 @@ def stepToFinish (spans : List Span) (total : Nat) : (fuel loop done : Nat) → 
     let next := done + speedAt spans (loop + 1)
     if total ≤ next then loop + 1 else stepToFinish spans total fuel (loop + 1) next
 
-/-- From this loop on the speed is normal. -/
+/-- After this loop the speed is normal. -/
 def lastSpanEnd (spans : List Span) : Nat := spans.foldr (fun s rest => max s.last rest) 0
 
 def finishLoop (i : Item) : Nat :=
@@ -51,6 +48,20 @@ theorem le_workAfter (spans : List Span) (loop count : Nat) :
     rw [← Nat.add_assoc, workAfter, speedAt_after_spans spans _ (by omega)]
     simp only [normalSpeed]
     omega
+
+theorem IsFinish.le_bound {i : Item} {finish : Nat} (h : IsFinish i finish) :
+    finish ≤ i.loop + lastSpanEnd i.spans + i.total := by
+  refine Nat.le_of_not_lt fun late => ?_
+  have enough := le_workAfter i.spans i.loop i.total
+  have more := workAfter_mono i.spans i.loop
+    (show lastSpanEnd i.spans + i.total ≤ finish - 1 - i.loop by omega)
+  have short := h.2.1
+  omega
+
+/-- A `finish` beyond the bound is turned down before any work is added up. -/
+instance (i : Item) (finish : Nat) : Decidable (IsFinish i finish) :=
+  if h : finish ≤ i.loop + lastSpanEnd i.spans + i.total then by unfold IsFinish; infer_instance
+  else isFalse fun isFinish => h isFinish.le_bound
 
 theorem stepToFinish_spec (spans : List Span) (total fuel loop done : Nat) (short : done < total)
     (enough : total ≤ done + workAfter spans loop fuel) :
