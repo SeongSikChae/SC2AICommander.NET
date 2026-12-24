@@ -51,6 +51,7 @@ def showGrid (g : Grid) : String :=
 
 def parseGrid (s : String) : Option Grid :=
   match s.splitOn " " with
+  | [_, _, ""] => none
   | [width, height, bits] => do
     let width ← parseNatArg width
     let height ← parseNatArg height
