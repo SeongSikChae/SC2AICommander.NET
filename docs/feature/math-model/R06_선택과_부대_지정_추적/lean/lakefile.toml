@@ -1,0 +1,33 @@
+name = "selection-tracking"
+
+[[lean_lib]]
+name = "SelectionTracking"
+roots = ["SelectionTracking.Basic", "SelectionTracking.Tracking", "SelectionTracking.Recipients", "SelectionTracking.MaskBits", "SelectionTracking.OutOfRange"]
+
+[[lean_lib]]
+name = "Conformance"
+roots = ["Conformance.Oracle", "Conformance.Link"]
+
+[[lean_lib]]
+name = "Oracles"
+roots = ["Oracles.Wire", "Oracles.Generate"]
+
+[[lean_exe]]
+name = "oracle-R06-R1"
+root = "Oracles.R06R1"
+
+[[lean_exe]]
+name = "oracle-R06-R2"
+root = "Oracles.R06R2"
+
+[[lean_exe]]
+name = "oracle-R06-R3"
+root = "Oracles.R06R3"
+
+[[lean_exe]]
+name = "oracle-R06-R4"
+root = "Oracles.R06R4"
+
+[[lean_exe]]
+name = "model-adapter"
+root = "Oracles.ModelAdapter"
