@@ -134,11 +134,11 @@ def genOther (target : Target) (m : Method) (seed : Nat) : OwnedUnit :=
     | _ => filler seed 2 needed
   ⟨0, kind, !oneIn seed 3 4, !oneIn seed 4 4, genAddOn seed 5, genActivity seed 6⟩
 
-/-- Eight finished structures of the same race that do not count for a needed one. They have what the
+/-- Every finished structure of the same race that does not count for a needed one. They have what the
 method asks of its source, except the kind. -/
-def genBystanders (m : Method) (seed : Nat) : List OwnedUnit :=
-  let kinds := (neighbours m.source).filter fun kind => m.building.all fun needed => !decide (Fills kind needed)
-  (List.range 8).map fun i => ⟨0, drawFrom seed (i + 1) kinds 0, true, true, if m.techLab then .techLab else .absent, .idle⟩
+def genBystanders (m : Method) : List OwnedUnit :=
+  ((neighbours m.source).filter fun kind => m.building.all fun needed => !decide (Fills kind needed)).map
+    fun kind => ⟨0, kind, true, true, if m.techLab then .techLab else .absent, .idle⟩
 
 /-- Tags far apart, most of them beyond 32 bits, as in the game. -/
 def withTags (seed : Nat) (units : List OwnedUnit) : List OwnedUnit :=
@@ -172,10 +172,15 @@ def situationOf (seed : Nat) (target : Target) (units : List OwnedUnit) (finishe
     (underway : List Target) : Situation :=
   ⟨target, withTags seed units, finished, underway, distinct_withTags seed units⟩
 
-/-- The mothership comes often, as the only unit that is limited to one. -/
+/-- The mothership comes often, as the only unit that is limited to one. When every other structure of
+the race is there, the method is drawn evenly from the catalog, so that rare methods meet them too. -/
 def genSituation (seed size : Nat) : Situation :=
   let seed := branch seed 0
-  let row := if oneIn seed 0 12 then rowFrom (catalog.filter (·.1 = .unit 10)) seed 1 else variedRow seed 1
+  let crowded := oneIn seed 18 3
+  let row :=
+    if crowded then anyRow seed 2
+    else if oneIn seed 0 12 then rowFrom (catalog.filter (·.1 = .unit 10)) seed 1
+    else variedRow seed 1
   let known := row.1
   let m := row.2
   let target := match draw seed 3 24 with
@@ -194,7 +199,7 @@ def genSituation (seed size : Nat) : Situation :=
   let alive := match known with
     | .unit id => if oneIn seed 11 5 then [⟨0, id, !oneIn seed 12 4, true, .absent, .idle⟩] else []
     | .upgrade _ => []
-  let bystanders := if oneIn seed 18 3 then genBystanders m (branch seed 30) else []
+  let bystanders := if crowded then genBystanders m else []
   let support := if bystanders.isEmpty || oneIn seed 19 3 then support else []
   let others := if bystanders.isEmpty then others else bystanders
   let units := (if oneIn seed 13 2 then takers ++ support ++ alive ++ others else others ++ support ++ takers ++ alive).take size
