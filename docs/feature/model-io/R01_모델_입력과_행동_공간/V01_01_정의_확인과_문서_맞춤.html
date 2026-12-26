@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>V01_01 정의 확인과 문서 맞춤</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin-top: 32px; border-bottom: 1px solid #d9dee4; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #d9dee4; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; white-space: nowrap; }
+  .pass { color: #0b7a3b; font-weight: 600; white-space: nowrap; }
+  .fail { color: #b42318; font-weight: 600; white-space: nowrap; }
+  .skip { color: #8a6100; font-weight: 600; white-space: nowrap; }
+  .summary { border: 1px solid #d9dee4; border-left: 6px solid #0b7a3b; background: #f7faf8; padding: 12px 16px; margin: 12px 0 20px; }
+  .summary.bad { border-left-color: #b42318; background: #fdf6f5; }
+  .summary.warn { border-left-color: #8a6100; background: #fdfaf2; }
+  .summary p { margin: 4px 0; }
+  .counts span { display: inline-block; margin-right: 16px; }
+  .meta { width: auto; font-size: 13px; color: #52606d; }
+  .meta th, .meta td { border: none; padding: 2px 12px 2px 0; background: none; }
+  details { border: 1px solid #d9dee4; border-radius: 4px; margin: 8px 0; padding: 0 12px; }
+  details[open] { padding-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+  summary b { margin-right: 8px; }
+  details p, details li { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>V01_01 정의 확인과 문서 맞춤</h1>
+
+<div class="summary">
+  <p><strong>모델 입력과 행동의 정의(<code>C01</code>)는 수용 기준 아홉을 모두 채웁니다.</strong></p>
+  <p class="counts"><span class="pass">통과 9</span><span class="fail">미달 0</span><span class="skip">미확인 0</span></p>
+  <p>정해야 할 것: 없음</p>
+</div>
+
+<table class="meta">
+  <tr><th>태스크</th><td>T01_01</td></tr>
+  <tr><th>확인한 날짜</th><td>2026-12-26</td></tr>
+  <tr><th>확인한 커밋</th><td>7f1a20b + 작업 트리</td></tr>
+  <tr><th>차수</th><td>1</td></tr>
+</table>
+
+<h2>판정</h2>
+<table>
+  <tr><th>ID</th><th>기준</th><th>결과</th><th>근거</th></tr>
+  <tr><td>R01-A1</td><td>스칼라 항목이 빠짐없이 있고 항목마다 형·단위·범위·뜻이 하나씩이다.</td><td class="pass">통과</td><td>대조 실행에서 <code>A1 PASS</code>와 항목 11줄이 나왔습니다. 11줄 모두 형·범위·뜻이 있고 단위가 판정표대로 하나로 읽혔습니다.</td></tr>
+  <tr><td>R01-A2</td><td>유닛 한 줄의 칸이 순서와 함께 있고, 두 목록의 길이와 담거나 빼는 유닛이 적혀 있다.</td><td class="pass">통과</td><td><code>A2 PASS</code>가 나왔습니다. 요구의 낱말과 12칸의 뜻이 남는 칸 없이 짝지어지고, 길이 256과 담고 빼는 유닛이 <code>C01-E1</code>에 있었습니다.</td></tr>
+  <tr><td>R01-A3</td><td>목록 길이가 대상 수와 맞고, 방법마다 세는 줄이나 세지 않음이 하나로 정해진다.</td><td class="pass">통과</td><td>방법 226개가 <code>site</code> 61, <code>order</code> 149, <code>cocoon</code> 7, <code>upgrade</code> 6, 세지 않음 3으로 하나씩 나뉘었습니다. 세는 줄의 문장 다섯도 판정표와 맞습니다.</td></tr>
+  <tr><td>R01-A4</td><td><code>C01-E5</code>만으로 맵 칸이 드는 곳과 층마다 칸의 값이 정해진다.</td><td class="pass">통과</td><td>판정표의 여덟 물음이 모두 <code>C01-E5</code>의 문장만으로 적힌 결과가 되었습니다.</td></tr>
+  <tr><td>R01-A5</td><td>모든 값에 상수, 두 경로의 얻는 곳, 모름 조건이 있고 정하지 않은 칸이 없다.</td><td class="pass">통과</td><td><code>A5 PASS</code>, <code>A5 values 31</code>이 나왔습니다.</td></tr>
+  <tr><td>R01-A6</td><td>얻는 곳의 칸이 실제로 있고, 두 경로에서 얻는 값의 같음이나 차이가 "전제"에 있다.</td><td class="pass">통과</td><td><code>A6 PASS</code>가 나왔습니다. 판정표의 모든 줄에서 두 칸이 같은 것을 가리키고 근거가 "전제"에 있으며, 표에서 빠진 값은 없었습니다.</td></tr>
+  <tr><td>R01-A7</td><td>번호마다 행동이 하나, 대상마다 번호가 하나이고 번호의 예가 맞다.</td><td class="pass">통과</td><td><code>A7 PASS</code>, <code>A7 actions 198</code>이 나왔고 번호의 예 다섯이 정하는 법대로 구한 것과 같았습니다.</td></tr>
+  <tr><td>R01-A8</td><td>생산, 건설, 연구, 확장, 공격 시점, 아무것도 하지 않음의 번호가 정해진다.</td><td class="pass">통과</td><td><code>A8 train 53 build 55 research 88 expand [3, 35, 61] attack 196 none 197</code>이 나왔고, 같은 번호가 <code>C01-E6</code>의 문장에서 읽힙니다.</td></tr>
+  <tr><td>R01-A9</td><td>대상마다 트래커 경로의 진행 중인 수가 앎인지 모름인지 정해지고, 앎인 대상에 시작을 알 수 없는 방법이 없다.</td><td class="pass">통과</td><td><code>A9 PASS</code>가 나왔습니다. 앎은 49와 6, 모름은 6·47·88로 196개가 겹치지 않게 나뉘었습니다.</td></tr>
+</table>
+
+<h2>정해야 할 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>자세히</h2>
+<details>
+  <summary><b>대조 실행</b> 모든 기준의 공통 실행</summary>
+  <p>태스크의 코드 블록을 저장소 밖 임시 폴더에 저장하고, "대조 실행"의 명령을 PowerShell 7.7.1과 포터블 Python 3.12로 다시 돌렸습니다. 끝 코드 0, <code>PASS</code> 줄 여덟(<code>A1</code>, <code>A2</code>, <code>A3</code>, <code>A5</code>, <code>A6</code>, <code>A7</code>, <code>A8</code>, <code>A9</code>), <code>FAIL</code> 줄 없음이었습니다.</p>
+</details>
+<details>
+  <summary><b>R01-A1</b> 스칼라 항목의 단위</summary>
+  <p>게임 루프와 <code>bool</code>은 <code>C01</code> 머리말에서, 광물·가스의 양과 보급·일꾼 수는 뜻 칸에서, 종족 번호는 뜻 칸의 번호 목록에서 읽혔습니다. 수입률은 뜻 칸이 "게임이 점수에 적는 값 그대로"이고 <code>score.proto</code>의 <code>collection_rate_minerals</code>·<code>collection_rate_vespene</code> 주석이 분당으로 적고 있습니다.</p>
+</details>
+<details>
+  <summary><b>R01-A2</b> 유닛 한 줄의 칸</summary>
+  <p>종류 <code>kind</code>, 소속 <code>isEnemy</code>, 위치 <code>x</code>·<code>y</code>, 완성 여부 <code>isCompleted</code>, 건설 진행도 <code>buildProgress</code>, 비율 <code>health</code>·<code>shield</code>·<code>energy</code>, 지난 시간 <code>loopsSinceSeen</code>, 모름 표시 <code>positionKnown</code>·<code>vitalsKnown</code>의 뜻 칸이 각 낱말의 것이었습니다.</p>
+</details>
+<details>
+  <summary><b>R01-A3</b> 진행 중인 수를 세는 줄</summary>
+  <p><code>inProgress</code>는 196개(대상 유닛·건물 108, 연구 88), <code>finished</code>는 88개입니다. 세는 줄의 문장은 <code>site</code>(짓는 중인 건물과 소환 중인 유닛), <code>cocoon</code>(고치 안의 유닛), <code>order</code>(건물에서 나오는 유닛, 알 안의 유닛, 연구), <code>upgrade</code>(바뀌는 여섯 건물), 세지 않는 방법 셋(화염차·화염기갑병의 변신 양방향, 차원 관문을 관문으로 되돌리는 변태)으로 판정표와 같았습니다.</p>
+</details>
+<details>
+  <summary><b>R01-A4</b> 공간 맵</summary>
+  <p>맵 칸 (0, 0)은 <code>column</code> 0·<code>row</code> 0, (5, 2)는 2·1, (155, 155)는 77·77에 듭니다. 플레이 영역 밖은 네 층 모두 0, 위치를 아는 내 유닛 2기와 모르는 1기가 있는 칸은 2, 보이는 적 1기와 기억한 적 1기가 있는 칸은 2, 광물 지대 둘이 있는 칸은 1, 세 시야 예는 2·1·0입니다.</p>
+  <p>유닛 중심이 칸 경계 위에 있을 때 어느 칸인지는 <code>C01-E5</code>에 없습니다. 좌표에서 칸을 구하는 식은 <code>R01</code> "범위 밖"이 #40에 넘겼고, 이 기준은 맵 칸에 관한 것이라 판정에 넣지 않았습니다.</p>
+</details>
+<details>
+  <summary><b>R01-A6</b> 얻는 곳과 두 경로의 차이</summary>
+  <p>대조 스크립트가 이름만으로 통과시키는 좌표 성분은 따로 보았습니다. <code>Point</code>와 <code>PointI</code>에 <code>x</code>·<code>y</code>가 있고, 트래커 형에 <code>X</code>·<code>Y</code>와 <code>PlayerId</code>가 있습니다. 플레이 영역 왼쪽 아래의 좌표는 <code>C01</code>이 <code>x</code>·<code>y</code>로 적었고 <code>map/C01-E1</code>의 칸 이름은 <code>MinX</code>·<code>MinY</code>입니다. 가리키는 곳(왼쪽 아래 모서리)이 하나라 통과로 보았습니다.</p>
+  <p>"전제"의 새 세 줄이 가리키는 <code>math-model/D07_03</code>, <code>math-model/R07</code>, <code>sc2api.proto</code>의 <code>PlayerInfo</code>, <code>replay/C01-E2</code>, <code>D01_01</code>·<code>D01_02</code>·<code>D01_05</code>의 전제를 열어 읽었습니다. 다음 두 문장은 출처에 그대로 있지 않고 적힌 사실에서 따라 나오는 결론이며, 따져 보아 맞다고 판정했습니다.</p>
+  <ul>
+    <li>내 종족이 두 경로에서 같음: <code>race_actual</code>과 <code>ReplayPlayer.Race</code>가 모두 같은 플레이어의 실제 종족입니다.</li>
+    <li>움직인 적 없는 건물이 드는 칸이 같음: 트래커 위치는 관측 위치의 정수 부분이고, 칸의 경계는 정수(짝수)에 있습니다.</li>
+  </ul>
+  <p>차이를 수치 하나로 적지 못한 곳이 둘 있습니다. 건설이 표 시간보다 오래 걸린 건물은 "전제"가 트래커의 식이 실제보다 크다고만 적고(차이는 멈춘 시간에 달림), 다른 건물로 바뀌는 건물은 한 루프 동안 관측의 <code>build_progress</code>가 1보다 작다고만 적습니다. 조건과 방향이 적혀 있어 통과로 보았으며, #23이 허용 오차를 정할 때 이 두 경우를 따로 보아야 합니다.</p>
+</details>
+<details>
+  <summary><b>R01-A7</b> 행동 번호</summary>
+  <p>번호의 예는 0 <code>Colossus</code> 4, 24 <code>SCV</code> 45, 107 <code>ShieldBattery</code> 1910, 108 <code>GlialReconstitution</code> 2, 195 <code>InterferenceMatrix</code> 300입니다.</p>
+</details>
+<details>
+  <summary><b>R01-A8</b> 행동의 갈래별 번호</summary>
+  <p>생산과 건설은 0~107에서 대상이 건물인지로 갈리고, 연구는 108~195, 확장은 3·35·61, 공격 시점은 196, 아무것도 하지 않음은 197입니다.</p>
+</details>
+<details>
+  <summary><b>R01-A9</b> 트래커 경로의 앎과 모름</summary>
+  <p>앎: 바뀌는 여섯을 뺀 건물 49, 고치에서 나오는 유닛 6. 모름: 바뀌는 여섯 건물 6, 그 밖의 유닛 47, 연구 88. 앎인 대상의 방법은 <code>site</code>, <code>cocoon</code>, 세지 않음뿐이었습니다.</p>
+</details>
+
+<h2>확인하지 못한 것</h2>
+<ul>
+  <li>판정에 걸린 것은 없습니다. 다만 "전제"에 적힌 재생과 게임 시험의 측정값은 이 검증에서 다시 재지 않았고, 태스크의 검증 방법대로 문서에 적힌 것을 읽었습니다.</li>
+</ul>
+
+<h2>환경과 남긴 것</h2>
+<details>
+  <summary>확인한 환경, 끝난 뒤의 상태</summary>
+  <ul>
+    <li>워크스페이스 루트의 PowerShell 7.7.1, MCP 도구 문서 <code>python-3.12</code>의 포터블 Python, <code>Biz.Bizadm.S2Protocol.NET</code> 1.0.0의 빌드 97563 트래커 형.</li>
+    <li>대조 스크립트와 결과 파일은 저장소 밖 임시 폴더에만 남겼고 저장소에는 넣지 않았습니다. SC2는 띄우지 않았습니다.</li>
+  </ul>
+</details>
+
+<h2>앞 차수</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+</body>
+</html>
