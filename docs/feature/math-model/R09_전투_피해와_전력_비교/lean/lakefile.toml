@@ -1,0 +1,29 @@
+name = "combat-power"
+
+[[lean_lib]]
+name = "CombatPower"
+roots = ["CombatPower.Basic", "CombatPower.Damage", "CombatPower.Kill", "CombatPower.Power", "CombatPower.Growth"]
+
+[[lean_lib]]
+name = "Conformance"
+roots = ["Conformance.Oracle", "Conformance.Link"]
+
+[[lean_lib]]
+name = "Oracles"
+roots = ["Oracles.Wire", "Oracles.Generate"]
+
+[[lean_exe]]
+name = "oracle-R09-R1"
+root = "Oracles.R09R1"
+
+[[lean_exe]]
+name = "oracle-R09-R2"
+root = "Oracles.R09R2"
+
+[[lean_exe]]
+name = "oracle-R09-R3"
+root = "Oracles.R09R3"
+
+[[lean_exe]]
+name = "model-adapter"
+root = "Oracles.ModelAdapter"
