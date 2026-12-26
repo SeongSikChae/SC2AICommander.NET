@@ -1,0 +1,41 @@
+name = "match-statistics"
+
+[[lean_lib]]
+name = "MatchStatistics"
+roots = ["MatchStatistics.Basic", "MatchStatistics.Rate", "MatchStatistics.Interval", "MatchStatistics.Splits", "MatchStatistics.Difference", "MatchStatistics.Expected", "MatchStatistics.Rating", "MatchStatistics.Calibration"]
+
+[[lean_lib]]
+name = "Conformance"
+roots = ["Conformance.Oracle", "Conformance.Link"]
+
+[[lean_lib]]
+name = "Oracles"
+roots = ["Oracles.Wire", "Oracles.Generate"]
+
+[[lean_exe]]
+name = "oracle-R10-R1"
+root = "Oracles.R10R1"
+
+[[lean_exe]]
+name = "oracle-R10-R2"
+root = "Oracles.R10R2"
+
+[[lean_exe]]
+name = "oracle-R10-R3"
+root = "Oracles.R10R3"
+
+[[lean_exe]]
+name = "oracle-R10-R4"
+root = "Oracles.R10R4"
+
+[[lean_exe]]
+name = "oracle-R10-R5"
+root = "Oracles.R10R5"
+
+[[lean_exe]]
+name = "oracle-R10-R6"
+root = "Oracles.R10R6"
+
+[[lean_exe]]
+name = "model-adapter"
+root = "Oracles.ModelAdapter"
