@@ -29,16 +29,15 @@ def smallSite (seed bases : Nat) : Site :=
     workers := draw seed 2 5
     seats := draw seed 3 5 }
 
-/-- Workers without seats in one base, and gas to fill in another. Sending them over takes fewer moves,
-but then more workers leave their base than when each base moves its own. -/
+/-- One base has workers over its seats. It has empty seats of its own, and so has another base. Which of
+the two comes first in the list is drawn. -/
 def twoBases (seed : Nat) : List Site :=
-  let moving := 1 + draw seed 0 3
+  let spare := 1 + draw seed 0 3
   let kept := draw seed 1 4
-  let full := moving + draw seed 2 4
-  let sites : List Site :=
-    [⟨0, if draw seed 3 2 = 0 then .gas else .mineral, moving, 0⟩, ⟨0, .mineral, kept, kept + moving⟩,
-      ⟨1, .gas, 0, moving⟩, ⟨1, .mineral, full, full⟩]
-  sites.rotateLeft (draw seed 4 4)
+  let first := draw seed 2 2
+  let resource := fun index => if draw seed index 2 = 0 then Resource.gas else .mineral
+  [⟨first, resource 3, kept, kept + 1 + draw seed 4 4⟩, ⟨1 - first, resource 5, kept, kept + 1 + draw seed 6 4⟩,
+    ⟨0, resource 7, kept + spare, kept⟩].rotateLeft (draw seed 8 3)
 
 def genMixed (seed size : Nat) : Economy :=
   let site := if draw seed 0 2 = 0 then gameSite else smallSite
@@ -46,12 +45,10 @@ def genMixed (seed size : Nat) : Economy :=
   { sites := (List.range (draw seed 2 (size + 1))).map fun k => site (branch seed (k + 1)) bases
     idle := if draw seed 3 2 = 0 then 0 else draw seed 4 7 }
 
+/-- `branch seed 0` runs one draw ahead of `seed`, so the choice uses the draw before its first one. -/
 def genEconomy (seed size : Nat) : Economy :=
   let seed := branch seed 0
-  if 4 ≤ size ∧ draw seed 5 8 = 0 then
-    let others := (List.range (draw seed 6 (size - 3))).map fun k => { smallSite (branch seed (k + 1)) 2 with base := 2 }
-    ⟨twoBases (branch seed 0) ++ others, 0⟩
-  else genMixed seed size
+  if 3 ≤ size ∧ draw seed 0 8 = 0 then ⟨twoBases (branch seed 0), 0⟩ else genMixed (branch seed 0) size
 
 def genChange (seed bases : Nat) : Change :=
   let kept := draw seed 1 4
