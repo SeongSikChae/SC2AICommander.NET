@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>V09_01 전투 피해와 전력 비교 모델과 오라클</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin-top: 32px; border-bottom: 1px solid #d9dee4; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #d9dee4; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; white-space: nowrap; }
+  .pass { color: #0b7a3b; font-weight: 600; white-space: nowrap; }
+  .fail { color: #b42318; font-weight: 600; white-space: nowrap; }
+  .skip { color: #8a6100; font-weight: 600; white-space: nowrap; }
+  .summary { border: 1px solid #d9dee4; border-left: 6px solid #0b7a3b; background: #f7faf8; padding: 12px 16px; margin: 12px 0 20px; }
+  .summary.bad { border-left-color: #b42318; background: #fdf6f5; }
+  .summary.warn { border-left-color: #8a6100; background: #fdfaf2; }
+  .summary p { margin: 4px 0; }
+  .counts span { display: inline-block; margin-right: 16px; }
+  .meta { width: auto; font-size: 13px; color: #52606d; }
+  .meta th, .meta td { border: none; padding: 2px 12px 2px 0; background: none; }
+  details { border: 1px solid #d9dee4; border-radius: 4px; margin: 8px 0; padding: 0 12px; }
+  details[open] { padding-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+  summary b { margin-right: 8px; }
+  details p, details li { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>V09_01 전투 피해와 전력 비교 모델과 오라클</h1>
+
+<div class="summary">
+  <p><strong>수용 기준 18개가 모두 통과했다. 피해·처치·전멸 시간의 정리가 오라클과 이어져 있고, 수용 기준이 적은 잘못을 하나씩 가진 대표 구현은 모두 불일치로 판정됐다.</strong></p>
+  <p class="counts"><span class="pass">통과 18</span><span class="fail">미달 0</span><span class="skip">미확인 0</span></p>
+  <p>정해야 할 것: 없음</p>
+</div>
+
+<table class="meta">
+  <tr><th>태스크</th><td>T09_01</td></tr>
+  <tr><th>확인한 날짜</th><td>2026-12-26</td></tr>
+  <tr><th>확인한 커밋</th><td>65bd1ff + 작업 트리</td></tr>
+  <tr><th>차수</th><td>2</td></tr>
+</table>
+
+<h2>판정</h2>
+<table>
+  <tr><th>ID</th><th>기준</th><th>결과</th><th>근거</th></tr>
+  <tr><td>R09-A1</td><td>피해 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>CombatPower.Damage</code> 빌드 종료 0, <code>«R09-R1»</code>의 공리는 표준 셋뿐. 연결 검사 <code>link ok</code> 두 줄, 모델 출력 <code>cases=3000 mismatches=0</code>, 진술 확인 종료 0, 대조표 일치.</td></tr>
+  <tr><td>R09-A2</td><td>피해 정리의 관계는 타격을 차례로 적용한 결과로 판정하고 모델의 식을 쓰지 않는다</td><td class="pass">통과</td><td><code>#print IsLoss</code>의 본문은 <code>a.leaves a.weapon.attacks</code>의 남은 보호막·체력만 쓴다. <code>#definitions_behind</code> 줄이 태스크의 기대 글자와 같고 모델의 계산이 없다.</td></tr>
+  <tr><td>R09-A3</td><td>반드시 줄인다, 공격 단계에 단조, 방어에 반단조가 증명되어 있다</td><td class="pass">통과</td><td>조건을 따로 적은 <code>example</code> 셋이 컴파일됐고, <code>loss_takes</code>·<code>loss_mono_level</code>·<code>loss_antitone_armor</code>의 공리는 표준 셋뿐이다.</td></tr>
+  <tr><td>R09-A4</td><td>피해 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(3000건, 불일치 0). 어댑터의 분기는 <code>loss</code>를 부른다.</td></tr>
+  <tr><td>R09-A5</td><td>피해 오라클이 때릴 수 있는지와 타격의 세기에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 14개의 판정이 모두 종료 1(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 167건.</td></tr>
+  <tr><td>R09-A6</td><td>피해 오라클이 방어력·보호막·최소 피해·타격 횟수에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 30개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 84건.</td></tr>
+  <tr><td>R09-A7</td><td>처치 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>CombatPower.Kill</code> 빌드 종료 0, <code>«R09-R2»</code>의 공리는 표준 셋뿐. 연결 검사 통과, 3000건 불일치 0, 진술 확인 통과, 대조표 일치.</td></tr>
+  <tr><td>R09-A8</td><td>처치 정리의 관계는 공격을 적용한 결과로 판정하고, 최소성·존재·유일성이 증명되어 있다</td><td class="pass">통과</td><td><code>example</code> 셋이 컴파일됐고 <code>kill_least</code>·<code>kill_exists</code>·<code>IsKill.unique</code>의 공리는 표준 셋. <code>IsKill</code>의 본문은 <code>lifeAfter</code>로 판정하고 공격 수를 셈하지 않으며, 정의 목록이 기대 글자와 같다.</td></tr>
+  <tr><td>R09-A9</td><td>처치 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(3000건, 불일치 0). 어댑터의 분기는 <code>kill</code>을 부른다.</td></tr>
+  <tr><td>R09-A10</td><td>처치 오라클이 적힌 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 55개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 29건.</td></tr>
+  <tr><td>R09-A11</td><td>전멸 시간 정리와, 모델의 시간이 반올림 없는 값이라는 것이 증명되어 있다</td><td class="pass">통과</td><td><code>«R09-R3»</code>과 <code>clearTime_eq</code>의 공리는 표준 셋뿐, <code>example</code> 둘 컴파일. 연결 검사 통과, 3000건 불일치 0, 대조표 일치.</td></tr>
+  <tr><td>R09-A12</td><td>유닛을 더해도 적이 나를 없애는 시간은 줄지 않는다</td><td class="pass">통과</td><td>조건 없이 적은 <code>example</code>과 <code>NoLater</code>의 <code>example</code> 셋이 컴파일됐고, <code>joining_enemies_not_faster</code>의 공리는 표준 셋.</td></tr>
+  <tr><td>R09-A13</td><td>두 조건 각각에서 유닛을 더해도 내가 적을 없애는 시간은 늘지 않는다</td><td class="pass">통과</td><td>두 조건의 <code>example</code>과 거신이 두 층이라는 <code>example</code>이 컴파일됐고, 두 정리의 공리는 표준 셋.</td></tr>
+  <tr><td>R09-A14</td><td>두 부대를 바꾸면 두 시간도 바뀐다</td><td class="pass">통과</td><td><code>example</code>이 컴파일됐고 <code>forecast_swap</code>의 공리는 표준 셋.</td></tr>
+  <tr><td>R09-A15</td><td>전멸 시간 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(3000건, 불일치 0). 어댑터의 분기는 <code>forecast</code>를 부른다.</td></tr>
+  <tr><td>R09-A16</td><td>전멸 시간 오라클이 누구를 세고 어느 무기를 쓰는지에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 21개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 28건.</td></tr>
+  <tr><td>R09-A17</td><td>전멸 시간 오라클이 시간의 계산에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 45개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 315건.</td></tr>
+  <tr><td>R09-A18</td><td>전멸 시간 정리의 관계는 쓰는 무기와 "없음"을 성질로 판정하고 모델의 훑기를 쓰지 않는다</td><td class="pass">통과</td><td><code>IsClearTime</code>의 "없음"은 아무도 때릴 수 없는 위협이 있다는 것이고, <code>Fighter.chosen</code>은 <code>find?</code>와 <code>all</code>이다. 정의 목록이 기대 글자와 같고 <code>bestOf</code>·<code>armyRate</code>·<code>clearTime</code>이 없다.</td></tr>
+</table>
+
+<h2>정해야 할 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>자세히</h2>
+<details>
+  <summary><b>R09-A1~A18</b> 확인 방법</summary>
+  <p>태스크 <code>T09_01</code> "검증 방법"의 "공통 준비", "공통 절차"(1~13)를 새 PowerShell 7.7.1 프로세스 하나에서 <code>R1</code>·<code>R2</code>·<code>R3</code> 차례로 돌렸다. "진술 확인"과 "틀린 구현 코드"의 <code>lean</code> 코드 블록은 문서에서 그대로 뽑아 저장했다. 바꾼 것은 도구 경로 자리 둘을 채운 것과, 콘솔 인코딩을 UTF-8로 맞추는 줄, 종료 코드·걸린 시간·<code>warning:</code>·<code>error:</code> 줄 수·입력 파일의 모양·판정한 이름 목록을 출력하는 줄을 더한 것이다.</p>
+  <p><code>.lake/</code>를 뺀 <code>lean/</code>의 새 복사본을 임시 폴더에 만들어 처음부터 빌드했다. 시드 20261226, 3000건, 크기 상한 4, 어댑터 <code>model-adapter.exe</code>다. 적힌 방법대로 할 수 없었던 곳은 없다.</p>
+  <p>2차는 <code>Oracles/Generate.lean</code>에서 주석 한 줄을 지운 뒤의 파일로 18개 기준의 절차를 모두 다시 돌렸다. 1차와 견주면 시간과 빌드 진행 줄을 뺀 로그 134줄이 같고, 입력 파일 셋과 모델 출력 파일 셋이 바이트까지 같다.</p>
+</details>
+<details>
+  <summary><b>R09-A1~A4, A7~A9, A11~A15</b> 빌드·공리·연결 검사·판정</summary>
+  <ul>
+    <li>세 요구 모두: 정리 모듈 빌드와 오라클·어댑터 빌드가 종료 0이고 <code>warning:</code>·<code>error:</code> 줄이 없다. 정리와 진입점 <code>main</code>의 <code>#print axioms</code>는 <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>뿐이다.</li>
+    <li>연결 검사는 <code>link ok</code> 두 줄에 종료 0, <code>Conformance/</code>의 두 파일은 원본과 해시가 같다.</li>
+    <li>입력은 요구마다 3000줄이고 CR과 BOM이 없다. 모델 어댑터 종료 0, 판정 종료 0에 마지막 줄 <code>cases=3000 mismatches=0</code>.</li>
+    <li>진술 확인: <code>CombatPower.Growth</code>까지 빌드 종료 0, <code>Statements.lean</code> 실행 종료 0에 오류·경고 없음. <code>#definitions_behind</code> 세 줄은 태스크의 기대 글자와 기계로 견주어 같고, <code>#print axioms</code> 열한 줄은 표준 공리뿐이다.</li>
+  </ul>
+</details>
+<details>
+  <summary><b>R09-A1, A7, A11</b> 정의 대조표</summary>
+  <p><code>CombatPower/Basic.lean</code>·<code>Damage.lean</code>·<code>Kill.lean</code>·<code>Power.lean</code>과 <code>Oracles/ModelAdapter.lean</code>을 읽어 <code>R09</code>의 "말뜻"·"한 번 공격의 피해"·"처치"·"전멸 시간", <code>C09</code>의 제약과 견주었다. 형의 제약은 <code>attacks</code>·<code>interval</code>·<code>life</code>·<code>shield</code>의 것뿐이고, 타격 표의 세 줄, 루프 수의 식, "위협"과 "전멸 시간" 1~5번, 상대 오차 2^-22가 같다. 어댑터는 <code>loss</code>, <code>kill</code>, <code>forecast</code>를 부른다. 세 줄 모두 같다.</p>
+</details>
+<details>
+  <summary><b>R09-A5, A6, A10, A16, A17</b> 틀린 구현 판정</summary>
+  <p><code>mutants</code> 빌드 종료 0. 출력 생성은 <code>R1</code> <code>mutants=44</code>, <code>R2</code> <code>mutants=55</code>, <code>R3</code> <code>mutants=66</code>이고, 세 요구 모두 <code>correct exit=0 mismatches=0 bad=0</code>이다. 판정한 (기준, 이름) 165개는 태스크의 "틀린 구현 이름" 표와 기계로 견주어 차이가 없고, 기준마다의 수(14, 30, 55, 21, 45)는 수용 기준이 나열한 잘못을 펼친 수와 맞는다. 가장 드물게 걸린 것은 <code>largest-bonus-only</code>(167), <code>no-least-on-shield</code>(<code>A6</code> 84), <code>spill-without-shield-level</code>(29), <code>choice-after-armor</code>(28), <code>no-least-on-shield</code>(<code>A17</code> 315)다. 잘못마다 대표 구현 하나로 본 것이라, 같은 잘못의 다른 모양이 모두 걸린다는 뜻은 아니다.</p>
+</details>
+
+<h2>측정</h2>
+<table>
+  <tr><th>실행</th><th>걸린 시간</th><th>결과</th></tr>
+  <tr><td>공통 준비부터 틀린 구현 판정까지 전체(스크립트 하나)</td><td>53.3초</td><td>종료 0</td></tr>
+  <tr><td>오라클·어댑터 빌드(<code>R1</code>의 첫 빌드, 37 작업)</td><td>3.1초</td><td>종료 0, 경고 없음</td></tr>
+  <tr><td><code>mutants</code> 빌드</td><td>2.7초</td><td>종료 0, 경고 없음</td></tr>
+  <tr><td><code>R3</code> 틀린 구현 출력 만들기</td><td>12.1초</td><td>종료 0, 66개</td></tr>
+  <tr><td><code>R3</code> 출력 67개 판정(프로세서 수만큼 동시)</td><td>3.0초</td><td><code>missed=0</code></td></tr>
+</table>
+
+<h2>확인하지 못한 것</h2>
+<ul>
+  <li>수용 기준 가운데에는 없다.</li>
+  <li><code>C09-E10</code>(단계마다의 증가량)과 <code>C09-E11</code>(무기 보충 값)의 값을 재는 수용 기준은 없고, 이번에 게임에서 다시 재지 않았다. 값의 근거는 <code>D09_03</code> "전제"의 것이다.</li>
+</ul>
+
+<h2>환경과 남긴 것</h2>
+<details>
+  <summary>확인한 환경, 끝난 뒤의 상태</summary>
+  <ul>
+    <li>Windows, PowerShell 7.7.1, Lean·Lake 4.37.1(MCP 도구 문서 <code>lean-4.37.1</code>), 연결 검사 원본(<code>lean-conformance</code>). SC2는 띄우지 않았다.</li>
+    <li>저장소의 <code>lean/</code> 파일은 고치지 않았다. 빌드 결과와 입력·출력, <code>Mutants.lean</code>은 저장소 밖의 임시 폴더(<code>r09-</code>로 시작)에 남아 있다.</li>
+  </ul>
+</details>
+
+<h2>앞 차수</h2>
+<ul>
+  <li>1차(2026-12-26): 통과 18, 미달 0, 미확인 0. 그 뒤 달라진 것은 <code>lean/Oracles/Generate.lean</code>의 <code>drawBonuses</code> 위 주석 한 줄을 지운 것이고, 코드는 같다.</li>
+</ul>
+
+</body>
+</html>

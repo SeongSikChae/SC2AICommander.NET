@@ -20,7 +20,6 @@ def allAttributes : List Attribute :=
 def drawAttributes (seed size : Nat) : List Attribute :=
   (allAttributes.rotateLeft (draw seed 0 11)).take (draw seed 1 (min size 3 + 1))
 
-/-- Half of the bonuses are against an attribute that the target has. -/
 def drawBonuses (seed size : Nat) (attributes : List Attribute) : List Bonus :=
   (List.range (draw seed 0 (min size 2 + 1))).map fun k =>
     let part := branch seed k
