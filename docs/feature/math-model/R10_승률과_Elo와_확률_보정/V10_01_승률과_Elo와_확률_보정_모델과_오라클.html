@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>V10_01 승률과 Elo와 확률 보정 모델과 오라클</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin-top: 32px; border-bottom: 1px solid #d9dee4; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #d9dee4; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; white-space: nowrap; }
+  .pass { color: #0b7a3b; font-weight: 600; white-space: nowrap; }
+  .fail { color: #b42318; font-weight: 600; white-space: nowrap; }
+  .skip { color: #8a6100; font-weight: 600; white-space: nowrap; }
+  .summary { border: 1px solid #d9dee4; border-left: 6px solid #0b7a3b; background: #f7faf8; padding: 12px 16px; margin: 12px 0 20px; }
+  .summary.bad { border-left-color: #b42318; background: #fdf6f5; }
+  .summary.warn { border-left-color: #8a6100; background: #fdfaf2; }
+  .summary p { margin: 4px 0; }
+  .counts span { display: inline-block; margin-right: 16px; }
+  .meta { width: auto; font-size: 13px; color: #52606d; }
+  .meta th, .meta td { border: none; padding: 2px 12px 2px 0; background: none; }
+  details { border: 1px solid #d9dee4; border-radius: 4px; margin: 8px 0; padding: 0 12px; }
+  details[open] { padding-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+  summary b { margin-right: 8px; }
+  details p, details li { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>V10_01 승률과 Elo와 확률 보정 모델과 오라클</h1>
+
+<div class="summary">
+  <p><strong>수용 기준 30개가 모두 통과했다. 승률·범위·차이 판정·기대 승률·점수 갱신·확률 보정의 정리가 오라클과 이어져 있고, 수용 기준이 적은 잘못을 하나씩 가진 대표 구현은 모두 불일치로 판정됐다.</strong></p>
+  <p class="counts"><span class="pass">통과 30</span><span class="fail">미달 0</span><span class="skip">미확인 0</span></p>
+  <p>2차에는 <code>MatchStatistics/Calibration.lean</code>의 주석 한 줄이 바뀌어 영향받는 <code>R10-A25</code>~<code>R10-A30</code>만 다시 돌렸다(모두 통과). <code>R10-A1</code>~<code>R10-A24</code>는 1차 판정이다.</p>
+  <p>정해야 할 것: 없음</p>
+</div>
+
+<table class="meta">
+  <tr><th>태스크</th><td>T10_01</td></tr>
+  <tr><th>확인한 날짜</th><td>2026-12-26</td></tr>
+  <tr><th>확인한 커밋</th><td>1405f60 + 작업 트리</td></tr>
+  <tr><th>차수</th><td>2</td></tr>
+</table>
+
+<h2>판정</h2>
+<table>
+  <tr><th>ID</th><th>기준</th><th>결과</th><th>근거</th></tr>
+  <tr><td>R10-A1</td><td>승률 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>MatchStatistics.Rate</code> 빌드 종료 0, <code>«R10-R1»</code>의 공리는 표준 셋뿐. 연결 검사 <code>link ok</code> 두 줄, 모델 출력 <code>cases=3000 mismatches=0</code>, 진술 확인 종료 0, 대조표 일치.</td></tr>
+  <tr><td>R10-A2</td><td>승과 패를 바꾸면 승률이 1에서 뺀 값이 된다는 것이 증명되어 있다</td><td class="pass">통과</td><td>조건 없이 적은 <code>example</code>이 컴파일됐고 <code>isRate_swap</code>의 공리는 표준 셋.</td></tr>
+  <tr><td>R10-A3</td><td>승률 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(3000건, 불일치 0). 어댑터의 분기는 <code>rate</code>를 부른다.</td></tr>
+  <tr><td>R10-A4</td><td>승률 오라클이 적힌 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 16개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 128건.</td></tr>
+  <tr><td>R10-A5</td><td>승률의 범위 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>MatchStatistics.Interval</code> 빌드 종료 0, <code>«R10-R2»</code>의 공리는 표준 셋뿐. 연결 검사 통과, 3000건 불일치 0, 진술 확인 통과, 대조표 일치.</td></tr>
+  <tr><td>R10-A6</td><td>범위의 관계는 표준편차로 끝의 어느 쪽인지 정하고, 관계에 맞는 두 출력은 2 × 2^-30 안이다</td><td class="pass">통과</td><td><code>IsInterval</code>·<code>UpToLower</code>·<code>excess</code>에 끝을 셈하는 식이 없고 정의 목록이 기대 글자와 같다. <code>example</code>이 컴파일됐고 <code>IsInterval.close</code>의 공리는 표준 셋.</td></tr>
+  <tr><td>R10-A7</td><td>범위가 0과 1 사이에서 승률을 담는다는 것이 증명되어 있다</td><td class="pass">통과</td><td><code>example</code> 둘이 컴파일됐고 <code>interval_bounds</code>·<code>IsInterval.contains</code>의 공리는 표준 셋.</td></tr>
+  <tr><td>R10-A8</td><td>범위 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(3000건, 불일치 0). 어댑터의 분기는 <code>interval</code>을 부른다.</td></tr>
+  <tr><td>R10-A9</td><td>범위 오라클이 적힌 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 28개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 128건.</td></tr>
+  <tr><td>R10-A10</td><td>차이 판정 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>MatchStatistics.Difference</code> 빌드 종료 0, <code>«R10-R3»</code>의 공리는 표준 셋뿐. 연결 검사 통과, 3000건 불일치 0, 진술 확인 통과, 대조표 일치.</td></tr>
+  <tr><td>R10-A11</td><td>차이 판정의 관계는 구별한 판을 고르는 방법을 모두 세고, 조합 수를 곱하는 모델의 식을 쓰지 않는다</td><td class="pass">통과</td><td><code>IsVerdict</code>는 <code>ways</code>로 세며, <code>ways</code>는 값마다 주거나 주지 않는 두 경우를 더하고 곱하지 않는다. 정의 목록이 기대 글자와 같고 모델의 계산이 없다(계산 방법은 "자세히").</td></tr>
+  <tr><td>R10-A12</td><td>두 전적을 바꾼 성질과, 두 승률이 같을 때의 p값·판정이 증명되어 있다</td><td class="pass">통과</td><td><code>example</code> 넷이 컴파일됐고 <code>isVerdict_swap</code>·<code>IsVerdict.of_equal</code>의 공리는 표준 셋.</td></tr>
+  <tr><td>R10-A13</td><td>차이 판정 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(3000건, 불일치 0). 어댑터의 분기는 <code>verdict</code>를 부른다.</td></tr>
+  <tr><td>R10-A14</td><td>차이 판정 오라클이 p값에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 21개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 19건.</td></tr>
+  <tr><td>R10-A15</td><td>차이 판정 오라클이 판정에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 11개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 64건.</td></tr>
+  <tr><td>R10-A16</td><td>기대 승률 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>MatchStatistics.Expected</code> 빌드 종료 0, <code>«R10-R4»</code>의 공리는 표준 셋뿐. 연결 검사 통과, 3000건 불일치 0, 진술 확인 통과, 대조표 일치.</td></tr>
+  <tr><td>R10-A17</td><td>기대 승률의 관계는 거듭제곱을 유리수로 견주고, 두 출력의 거리와 400 × <code>k</code>점의 값이 증명되어 있다</td><td class="pass">통과</td><td><code>UpToExpected</code>·<code>scoreSide</code>·<code>restSide</code>에 값을 찾아 가는 계산이 없다. <code>example</code> 셋이 컴파일됐고 세 정리의 공리는 표준 셋.</td></tr>
+  <tr><td>R10-A18</td><td>두 점수를 바꾸면 기대 승률이 1에서 뺀 값이 된다는 것이 증명되어 있다</td><td class="pass">통과</td><td><code>example</code>이 컴파일됐고 <code>isExpected_mirror</code>의 공리는 표준 셋.</td></tr>
+  <tr><td>R10-A19</td><td>기대 승률 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(3000건, 불일치 0). 어댑터의 분기는 <code>expected</code>를 부른다.</td></tr>
+  <tr><td>R10-A20</td><td>기대 승률 오라클이 적힌 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 23개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 420건.</td></tr>
+  <tr><td>R10-A21</td><td>점수 갱신 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>MatchStatistics.Rating</code> 빌드 종료 0, <code>«R10-R5»</code>의 공리는 표준 셋뿐. 연결 검사 통과, 3000건 불일치 0, 진술 확인 통과, 대조표 일치.</td></tr>
+  <tr><td>R10-A22</td><td>점수의 합과 이긴 쪽·진 쪽의 방향에 관한 성질이 증명되어 있다</td><td class="pass">통과</td><td><code>example</code> 여섯이 컴파일됐고 여섯 정리의 공리는 표준 셋.</td></tr>
+  <tr><td>R10-A23</td><td>점수 갱신 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(3000건, 불일치 0). 어댑터의 분기는 <code>update</code>를 부른다.</td></tr>
+  <tr><td>R10-A24</td><td>점수 갱신 오라클이 적힌 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 38개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 287건.</td></tr>
+  <tr><td>R10-A25</td><td>확률 보정 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>MatchStatistics.Calibration</code> 빌드 종료 0, <code>«R10-R6»</code>의 공리는 표준 셋뿐. 연결 검사 통과, 3000건 불일치 0, 진술 확인 통과, 대조표 일치.</td></tr>
+  <tr><td>R10-A26</td><td>확률 보정의 관계는 구간의 두 끝으로 구간을 정하고 10을 곱해 내림하지 않는다</td><td class="pass">통과</td><td><code>#print InBin</code>은 확률을 <code>index / 10</code>과 <code>(index + 1) / 10</code>에 견주고 9번의 1만 따로 받는다. 정의 목록이 기대 글자와 같고 <code>binOf</code>가 없다.</td></tr>
+  <tr><td>R10-A27</td><td>모델의 ECE가 0 이상 1 이하라는 것이 증명되어 있다</td><td class="pass">통과</td><td><code>example</code>이 컴파일됐고 <code>calibration_error_range</code>의 공리는 표준 셋.</td></tr>
+  <tr><td>R10-A28</td><td>확률 보정 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(3000건, 불일치 0). 어댑터의 분기는 <code>calibration</code>을 부른다.</td></tr>
+  <tr><td>R10-A29</td><td>확률 보정 오라클이 구간에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 14개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 647건.</td></tr>
+  <tr><td>R10-A30</td><td>확률 보정 오라클이 구간의 값과 ECE에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 24개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 196건.</td></tr>
+</table>
+
+<h2>정해야 할 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>자세히</h2>
+<details>
+  <summary><b>R10-A25~A30</b> 2차 확인</summary>
+  <p>바뀐 것은 <code>deviations_range</code> 위의 문서 주석 한 줄이고 정의·정리·증명은 그대로다(<code>git diff</code>). 새 PowerShell 7.7.1 프로세스 하나에서, <code>.lake/</code>를 뺀 <code>lean/</code>의 새 복사본으로 <code>R6</code>의 "공통 절차" 1~10, 틀린 구현 빌드 설정, 11~13, "진술 확인"을 차례로 돌렸다. 시드·건수·크기·어댑터와, 1차에서 바꾸거나 더한 줄은 아래 "확인 방법"과 같다. 전체 55.5초.</p>
+  <ul>
+    <li><code>A25</code>~<code>A28</code>: 빌드 종료 0에 <code>warning:</code>·<code>error:</code> 줄 없음, <code>«R10-R6»</code>과 <code>main</code>의 공리는 표준 셋, <code>link ok</code> 두 줄, 복사본 비교 <code>True</code> 둘, 어댑터 종료 0, <code>cases=3000 mismatches=0</code>.</li>
+    <li>진술 확인: 종료 0에 오류·경고 없음, <code>#definitions_behind</code> 여섯 줄이 태스크의 기대 글자와 같고 <code>#print axioms</code> 열일곱 줄은 표준 공리뿐이다. <code>A26</code>의 <code>#print InBin</code>은 1차와 같이 확률을 구간의 두 끝에 견주고 10을 곱해 내림하지 않는다.</li>
+    <li>대조표의 <code>R10-R6</code> 줄: <code>Calibration.lean</code>, <code>Basic.lean</code>, <code>Oracles/ModelAdapter.lean</code>을 다시 읽어 <code>R10</code> "확률 보정"과 같음을 확인했다. 어댑터는 <code>calibration</code>을 부른다.</li>
+    <li><code>A29</code>·<code>A30</code>: <code>mutants=38</code>, <code>correct exit=0 mismatches=0 bad=0</code>, <code>A29 mutants=14 missed=0</code>(가장 드문 것 647건), <code>A30 mutants=24 missed=0</code>(196건). 이름 38개는 태스크의 표와 차이가 없다.</li>
+  </ul>
+</details>
+<details>
+  <summary><b>R10-A1~A30</b> 확인 방법(1차)</summary>
+  <p>태스크 <code>T10_01</code> "검증 방법"의 "공통 준비", "공통 절차"(1~13), "진술 확인"을 새 PowerShell 7.7.1 프로세스 하나에서 <code>R1</code>~<code>R6</code> 차례로 돌렸다. "진술 확인"과 "틀린 구현 코드"의 <code>lean</code> 코드 블록은 문서에서 그대로 뽑아 저장했다. 바꾼 것은 도구 경로 자리 둘을 채운 것과, 콘솔 인코딩을 UTF-8로 맞추는 줄, 종료 코드·걸린 시간·<code>warning:</code>·<code>error:</code> 줄 수·입력 파일의 모양·판정한 이름 목록을 출력하고 남기는 줄을 더한 것이다. 절차의 차례는 여섯 요구의 1~10, 틀린 구현 빌드 설정, 여섯 요구의 11~13, "진술 확인"이다.</p>
+  <p><code>.lake/</code>를 뺀 <code>lean/</code>의 새 복사본을 임시 폴더에 만들어 처음부터 빌드했다. 시드 20261228, 3000건, 크기 상한 1000, 어댑터 <code>model-adapter.exe</code>다. 적힌 방법대로 할 수 없었던 곳은 없다.</p>
+</details>
+<details>
+  <summary><b>R10-A1~A3, A5~A8, A10~A13, A16~A19, A21~A23, A25~A28</b> 빌드·공리·연결 검사·판정·진술 확인</summary>
+  <ul>
+    <li>여섯 요구 모두: 정리 모듈 빌드와 오라클·어댑터 빌드가 종료 0이고 <code>warning:</code>·<code>error:</code> 줄이 없다. 정리와 진입점 <code>main</code>의 <code>#print axioms</code>는 <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>뿐이다.</li>
+    <li>연결 검사는 <code>link ok</code> 두 줄에 종료 0, <code>Conformance/</code>의 두 파일은 원본과 해시가 같다.</li>
+    <li>입력은 요구마다 3000줄이고 CR과 BOM이 없다. 모델 어댑터 종료 0, 판정 종료 0에 마지막 줄 <code>cases=3000 mismatches=0</code>.</li>
+    <li>진술 확인: 네 모듈 빌드 종료 0, <code>Statements.lean</code> 실행 종료 0에 오류·경고 없음. <code>#definitions_behind</code> 여섯 줄은 태스크의 기대 글자와 기계로 견주어 같고, <code>#print axioms</code> 열일곱 줄은 표준 공리뿐이다.</li>
+  </ul>
+</details>
+<details>
+  <summary><b>R10-A1, A5, A10, A16, A21, A25</b> 정의 대조표</summary>
+  <p><code>MatchStatistics/</code>의 <code>Basic</code>·<code>Rate</code>·<code>Interval</code>·<code>Difference</code>·<code>Splits</code>·<code>Expected</code>·<code>Rating</code>·<code>Calibration</code>과 <code>Oracles/ModelAdapter.lean</code>을 읽어 <code>R10</code>의 "맞는 값"부터 "확률 보정"까지와 견주었다. 허용 오차 2^-30, <code>zSquared</code> = 2401/625(1.96의 제곱), 1/20, K 8, 결과 값 1·1/2·0, 구간 10개가 같고, 입력 형의 제약은 <code>Prediction</code>의 확률 0 이상 1 이하뿐이다. 어댑터는 <code>rate</code>, <code>interval</code>, <code>verdict</code>, <code>expected</code>, <code>update</code>, <code>calibration</code>을 부른다. 여섯 줄 모두 같다.</p>
+</details>
+<details>
+  <summary><b>R10-A10, A11, A13</b> 차이 판정 관계의 계산 방법</summary>
+  <p>관계 <code>IsVerdict</code>는 <code>ways</code>로 방법을 센 값으로 적혀 있다. 오라클이 판정할 때는 <code>Decidable</code> 인스턴스가 결과가 같은 판을 묶어 조합 수를 곱하는 <code>countSplits</code>·<code>countAll</code>(모델도 쓰는 셈)로 계산한다. 두 셈이 같다는 것은 <code>countSplits_eq</code>·<code>countAll_eq</code>로 증명되어 있고, 진입점 <code>main</code>의 공리는 표준 셋뿐이다. <code>#definitions_behind</code>는 인스턴스를 빼고 보이므로 그 목록에는 나오지 않는다. <code>A11</code>은 관계의 문장에 대한 기준이라 통과로 보았다.</p>
+</details>
+<details>
+  <summary><b>R10-A4, A9, A14, A15, A20, A24, A29, A30</b> 틀린 구현 판정</summary>
+  <p><code>mutants</code> 빌드 종료 0. 출력 생성은 <code>R1</code>~<code>R6</code>에서 <code>mutants=16, 28, 32, 23, 38, 38</code>이고, 여섯 요구 모두 <code>correct exit=0 mismatches=0 bad=0</code>이다. 판정한 (기준, 이름) 175개는 태스크의 "틀린 구현 이름" 표와 기계로 견주어 차이가 없고, 모두 종료 1에 줄 형식을 어긴 줄이 없다. 전체에서 가장 드물게 걸린 셋은 <code>rate-difference-in-double</code>(19), <code>factorial-overflow</code>(분수 출력 32건, 불일치 424건), <code>points-lead</code>(64)다. 잘못마다 대표 구현 하나로 본 것이라, 같은 잘못의 다른 모양이 모두 걸린다는 뜻은 아니다.</p>
+</details>
+
+<h2>측정</h2>
+<table>
+  <tr><th>실행</th><th>걸린 시간</th><th>결과</th></tr>
+  <tr><td>공통 준비부터 진술 확인까지 전체(스크립트 하나)</td><td>196.5초</td><td>종료 0</td></tr>
+  <tr><td>2차: <code>R6</code>의 1~13과 진술 확인</td><td>55.5초</td><td>모든 절차 종료 0</td></tr>
+  <tr><td><code>R3</code> 틀린 구현 출력 만들기</td><td>44.1초</td><td>종료 0, 32개</td></tr>
+  <tr><td><code>R4</code> 모델 어댑터(3000건)</td><td>16.6초</td><td>종료 0</td></tr>
+  <tr><td><code>R6</code> 출력 39개 판정(프로세서 수만큼 동시)</td><td>15.7초</td><td><code>missed=0</code></td></tr>
+</table>
+
+<h2>확인하지 못한 것</h2>
+<ul>
+  <li>수용 기준 가운데에는 없다.</li>
+  <li><code>C10-E11</code>의 시작 점수 1600은 오라클이 확인하지 않는다(<code>R10</code> "범위 밖"). .NET 구현의 판정은 이번 범위가 아니다.</li>
+</ul>
+
+<h2>환경과 남긴 것</h2>
+<details>
+  <summary>확인한 환경, 끝난 뒤의 상태</summary>
+  <ul>
+    <li>Windows, PowerShell 7.7.1, Lean·Lake 4.37.1(MCP 도구 문서 <code>lean-4.37.1</code>), 연결 검사 원본(<code>lean-conformance</code>). SC2는 띄우지 않았고 Python은 쓰지 않았다.</li>
+    <li>저장소의 <code>lean/</code> 파일은 고치지 않았다. 빌드 결과와 입력·출력, <code>Mutants.lean</code>은 저장소 밖의 임시 폴더(<code>r10-</code>로 시작)에 남아 있다.</li>
+  </ul>
+</details>
+
+<h2>앞 차수</h2>
+<ul>
+  <li>1차(2026-12-26): 통과 30, 미달 0, 미확인 0. 2차에서 달라진 것은 <code>Calibration.lean</code>의 주석 한 줄이고, 다시 돌린 <code>R10-A25</code>~<code>R10-A30</code>의 판정과 <code>A29</code>·<code>A30</code>의 가장 드문 건수는 같다.</li>
+</ul>
+
+</body>
+</html>

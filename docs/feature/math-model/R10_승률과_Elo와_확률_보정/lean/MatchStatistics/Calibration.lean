@@ -200,7 +200,7 @@ theorem deviation_range (inside : List Prediction) : 0 ≤ deviation inside ∧ 
   simp only [deviation]
   split <;> constructor <;> grind
 
-/-- The exact calibration error is between 0 and 1. -/
+/-- The sum of the bin deviations, not yet divided by the number of predictions, is between 0 and that number. -/
 theorem deviations_range (predictions : List Prediction) :
     0 ≤ deviations predictions binCount ∧ deviations predictions binCount ≤ predictions.length := by
   have s : ((predictions.length : Nat) : Rat) =
