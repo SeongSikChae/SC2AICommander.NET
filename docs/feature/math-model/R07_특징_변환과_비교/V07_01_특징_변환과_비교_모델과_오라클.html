@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>V07_01 특징 변환과 비교 모델과 오라클</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin-top: 32px; border-bottom: 1px solid #d9dee4; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #d9dee4; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; white-space: nowrap; }
+  .pass { color: #0b7a3b; font-weight: 600; white-space: nowrap; }
+  .fail { color: #b42318; font-weight: 600; white-space: nowrap; }
+  .skip { color: #8a6100; font-weight: 600; white-space: nowrap; }
+  .summary { border: 1px solid #d9dee4; border-left: 6px solid #0b7a3b; background: #f7faf8; padding: 12px 16px; margin: 12px 0 20px; }
+  .summary.bad { border-left-color: #b42318; background: #fdf6f5; }
+  .summary.warn { border-left-color: #8a6100; background: #fdfaf2; }
+  .summary p { margin: 4px 0; }
+  .counts span { display: inline-block; margin-right: 16px; }
+  .meta { width: auto; font-size: 13px; color: #52606d; }
+  .meta th, .meta td { border: none; padding: 2px 12px 2px 0; background: none; }
+  details { border: 1px solid #d9dee4; border-radius: 4px; margin: 8px 0; padding: 0 12px; }
+  details[open] { padding-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+  summary b { margin-right: 8px; }
+  details p, details li { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>V07_01 특징 변환과 비교 모델과 오라클</h1>
+
+<div class="summary">
+  <p><strong>수용 기준 24개가 모두 통과했다. 일곱 요구사항마다 정리와 오라클이 이어져 있고, 수용 기준이 적은 잘못을 가진 구현은 모두 불일치로 판정됐다.</strong></p>
+  <p class="counts"><span class="pass">통과 24</span><span class="fail">미달 0</span><span class="skip">미확인 0</span></p>
+  <p>2차: 1차 뒤에 고친 문서 주석의 영향을 받는 <code>R07-A13</code>을 다시 확인했고 통과다. 나머지 23개는 컴파일 결과가 고치기 전과 같아 다시 돌리지 않고 1차 판정을 둔다.</p>
+  <p>정해야 할 것: 없음</p>
+</div>
+
+<table class="meta">
+  <tr><th>태스크</th><td>T07_01</td></tr>
+  <tr><th>확인한 날짜</th><td>2026-12-26</td></tr>
+  <tr><th>확인한 커밋</th><td>f4d01b9 + 작업 트리</td></tr>
+  <tr><th>차수</th><td>2</td></tr>
+</table>
+
+<h2>판정</h2>
+<table>
+  <tr><th>ID</th><th>기준</th><th>결과</th><th>근거</th></tr>
+  <tr><td>R07-A1</td><td>칸 구하기의 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>FeatureTransform.Cell</code> 빌드 종료 0, 정리의 공리는 표준 셋뿐. 연결 검사 <code>link ok</code> 두 줄, 모델 출력 <code>cases=2000 mismatches=0</code>, 대조표 일치.</td></tr>
+  <tr><td>R07-A2</td><td>칸 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(2000건, 불일치 0).</td></tr>
+  <tr><td>R07-A3</td><td>칸 오라클이 적힌 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 29개의 판정이 모두 종료 1(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것도 46건에서 걸렸다.</td></tr>
+  <tr><td>R07-A4</td><td>정규화의 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>FeatureTransform.Scaling</code> 빌드 종료 0, 정리의 공리는 표준 셋뿐. 연결 검사 통과, 2000건 불일치 0, 대조표 일치.</td></tr>
+  <tr><td>R07-A5</td><td>정규화 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(2000건, 불일치 0).</td></tr>
+  <tr><td>R07-A6</td><td>정규화 오라클이 적힌 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 44개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것도 92건.</td></tr>
+  <tr><td>R07-A7</td><td>되돌리기의 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>FeatureTransform.Scaling</code> 빌드 종료 0, 정리의 공리는 표준 셋뿐. 연결 검사 통과, 2000건 불일치 0, 대조표 일치.</td></tr>
+  <tr><td>R07-A8</td><td>되돌리기 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(2000건, 불일치 0).</td></tr>
+  <tr><td>R07-A9</td><td>되돌리기 오라클이 적힌 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 41개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것도 82건.</td></tr>
+  <tr><td>R07-A10</td><td>유닛 목록의 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>FeatureTransform.UnitRows</code> 빌드 종료 0, 정리의 공리는 표준 셋뿐. 연결 검사 통과, 2000건 불일치 0, 대조표 일치.</td></tr>
+  <tr><td>R07-A11</td><td>유닛 목록 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(2000건, 불일치 0).</td></tr>
+  <tr><td>R07-A12</td><td>유닛 목록 오라클이 적힌 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 26개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것도 174건.</td></tr>
+  <tr><td>R07-A13</td><td>비교의 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td>2차: 새 복사본에서 <code>FeatureTransform.Comparison</code> 빌드 종료 0, 정리의 공리는 표준 셋뿐, <code>link ok</code> 두 줄, 2000건 불일치 0. 대조표 일치, 대상 목록 <code>targets=108 known=55 same=True</code>.</td></tr>
+  <tr><td>R07-A14</td><td>비교 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(2000건, 불일치 0).</td></tr>
+  <tr><td>R07-A15</td><td>비교 오라클이 관측과 모름에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 33개가 200건의 입력에서 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것은 30건.</td></tr>
+  <tr><td>R07-A16</td><td>비교 오라클이 허용 오차, 짝짓기, 옛 자원에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 27개가 200건의 입력에서 모두 불일치(<code>missed=0</code>). 가장 드문 것은 17건.</td></tr>
+  <tr><td>R07-A17</td><td>비교 오라클이 내놓는 것에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 40개가 200건의 입력에서 모두 불일치(<code>missed=0</code>). 가장 드문 것은 17건.</td></tr>
+  <tr><td>R07-A18</td><td>표본과 정답 짝짓기의 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>FeatureTransform.Pairing</code> 빌드 종료 0, 정리의 공리는 표준 셋뿐. 연결 검사 통과, 2000건 불일치 0, 대조표 일치.</td></tr>
+  <tr><td>R07-A19</td><td>짝짓기 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(2000건, 불일치 0).</td></tr>
+  <tr><td>R07-A20</td><td>짝짓기 오라클이 정답에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 13개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것도 616건.</td></tr>
+  <tr><td>R07-A21</td><td>짝짓기 오라클이 표본과 입력에 쓴 자료에 관한 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 18개가 모두 불일치(<code>missed=0</code>). 가장 드문 것도 1113건.</td></tr>
+  <tr><td>R07-A22</td><td>분할의 정리가 증명되어 있고 표준 공리만 쓴다</td><td class="pass">통과</td><td><code>FeatureTransform.Splitting</code> 빌드 종료 0, 정리의 공리는 표준 셋뿐. 연결 검사 통과, 2000건 불일치 0, 대조표 일치.</td></tr>
+  <tr><td>R07-A23</td><td>분할 오라클이 정리의 관계로 판정하고 모델 출력을 통과시킨다</td><td class="pass">통과</td><td>연결 검사 <code>link ok</code> 두 줄, 진입점의 공리는 표준 셋, 복사본 비교 <code>True</code> 둘, 판정 종료 0(2000건, 불일치 0).</td></tr>
+  <tr><td>R07-A24</td><td>분할 오라클이 적힌 잘못을 모두 거른다</td><td class="pass">통과</td><td>틀린 구현 25개가 모두 불일치(<code>missed=0</code>). 옳은 구현은 불일치 0, 가장 드문 것도 1175건.</td></tr>
+</table>
+
+<h2>정해야 할 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>자세히</h2>
+<details>
+  <summary><b>2차</b> 주석을 고친 뒤 다시 확인한 것과 다시 돌리지 않은 이유</summary>
+  <p>1차 뒤에 <code>lean/FeatureTransform/Features.lean</code>의 <code>knownWithoutOrders</code> 위 문서 주석만 고쳤다(한 줄 늘었고, 코드 값과 다른 파일은 그대로다). 주석이 바꿀 수 있는 것은 이 파일과 이를 import하는 모듈의 빌드 성패와 경고, 그리고 이 파일의 글을 읽는 확인뿐이다.</p>
+  <ul>
+    <li><code>R07-A13</code>(다시 확인): 정의 대조표의 <code>R07-R5</code> 줄과 대상 목록을 다시 구하는 명령이 이 파일의 글을 읽는다. <code>.lake/</code>를 뺀 새 복사본에서 공통 절차 1~10(시드 20261226, 2000건)을 돌리고 대조표를 다시 맞췄다. 새 주석의 말도 목록과 같다. 목록에서 빠진 건물은 <code>Lair</code>, <code>Hive</code>, <code>GreaterSpire</code>, <code>PlanetaryFortress</code>, <code>OrbitalCommand</code>, <code>WarpGate</code>뿐이고, 목록에 든 건물 아닌 것은 고치에서 나오는 유닛 여섯뿐이다. <code>R07-A14</code>는 순서가 같아 이 실행에서 기대 결과가 함께 나왔다.</li>
+    <li>전체 빌드: 모든 오라클과 어댑터가 <code>Features.lean</code>을 거쳐 빌드되므로, 새 복사본에서 태스크 단계 1의 명령을 한 번 돌렸다. 종료 0, <code>warning:</code>·<code>error:</code> 줄 0개.</li>
+    <li>나머지 23개(다시 돌리지 않음): <code>Features.lean</code>만 고치기 전 것(<code>HEAD</code>)으로 되돌린 새 복사본도 같은 명령으로 빌드해 비교했다. 만들어진 C 파일 19개와 목적 파일 18개가 모두 같았다. 실행 파일 8개는 저마다 2바이트만 달랐는데, 하나는 PE 머리말의 빌드 시각이고 다른 하나는 <code>oracle-R07-R5.exe</code>에서 보니 디버그 정보의 빌드 시각이었다. 그러므로 모델, 오라클, 생성기, 틀린 구현의 동작은 1차와 같다. <code>R07-R5</code> 밖의 정리 모듈은 <code>Features.lean</code>을 import하지 않는다.</li>
+  </ul>
+</details>
+<details>
+  <summary><b>R07-A1~A24</b> 1차의 확인 방법</summary>
+  <p>태스크 <code>T07_01</code>의 "공통 준비", "틀린 구현 빌드 설정", "공통 절차"의 코드 블록을 문서에서 그대로 뽑아 실행했다. 바꾼 것은 도구 경로 자리 둘을 채운 것과, 프로그램을 실행하는 절차 뒤에 종료 코드를 출력하는 줄을 더한 것이다. 순서가 같은 수용 기준끼리 묶어 14번 돌렸고, 번마다 새 PowerShell 프로세스에서 <code>.lake/</code>를 뺀 <code>lean/</code>의 새 복사본을 만들어 처음부터 빌드했다. 시드는 20261226, 어댑터는 <code>model-adapter.exe</code>다.</p>
+  <p>14번 모두에서 절차 1·3(틀린 구현은 11)의 빌드가 종료 0이었고 <code>warning:</code>·<code>error:</code> 줄이 없었다. 절차 2·5의 공리는 <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>뿐이었다.</p>
+  <p>틀린 구현 코드는 읽어 보았다. 옳은 규칙에서 이름에 해당하는 것만 바꾸며 모델의 함수를 부르지 않고, 수용 기준이 적은 잘못마다 이름이 하나 이상 있다. 판정은 태스크 "위험"대로 잘못마다의 대표 구현에 대한 것이다.</p>
+</details>
+<details>
+  <summary><b>R07-A1·A4·A7·A10·A13·A18·A22</b> 정의 대조표</summary>
+  <p><code>lean/FeatureTransform/</code>의 정의와 <code>Oracles/ModelAdapter.lean</code>을 <code>R07</code>의 요구사항, "견주는 규칙", <code>C07</code>과 맞춰 읽었다. 일곱 줄 모두 같았다.</p>
+  <ul>
+    <li>칸: <code>Location</code>의 필드와 제약이 <code>C07-E1</code>과 같고, <code>IsInside</code>·<code>IsCellOf</code>가 <code>R07-R1</code>의 안·밖과 정수 부분을 말한다. 어댑터는 <code>cellOf</code>.</li>
+    <li>정규화: 15개 항목의 이름과 상수가 <code>C07-E3</code>의 표와 같고, 허용 차이는 정확한 몫의 2^-22이며 자르지 않는다. 어댑터는 <code>scaled</code>.</li>
+    <li>되돌리기: <code>value</code>는 <code>IsScaled</code>가 맞다고 보는 값 전부이고, <code>restored</code>는 <code>field</code>와 <code>value</code>만 읽는다.</li>
+    <li>유닛 목록: 건물 먼저, 태그 오름차순, 256줄, 0 12개의 빈 줄, 담기지 않은 유닛의 조건이 <code>R07-R4</code>와 같다. 어댑터는 <code>rows</code>.</li>
+    <li>비교: 이름 34개의 순서·순번 범위·모름인 때, 유닛 없음, 허용 오차, 판정의 세 순서가 "견주는 규칙"과 같고, 입력 제약이 <code>C07-E6</code>·<code>C07-E7</code>과 같다. 어댑터는 <code>report</code>.</li>
+    <li>짝짓기: 표본 고르기(순서와 횟수 포함), 쓰는 자료, 정답이 <code>R07-R6</code>과 같고 <code>Recording</code>의 제약이 <code>C07-E9</code>와 같다. 어댑터는 <code>pairs</code>.</li>
+    <li>분할: 나머지 규칙과 0부터의 순번이 <code>R07-R7</code>·<code>C07-E12</code>와 같다. 어댑터는 <code>split</code>.</li>
+  </ul>
+  <p>어느 입력 타입도 계약의 제약보다 입력을 좁히지 않는다. <code>knownWithoutOrders</code>의 55개 번호는 태스크 단계 3의 명령으로 게임 데이터와 <code>R05</code>의 대상 표에서 다시 구해 맞췄다.</p>
+</details>
+<details>
+  <summary><b>참고</b> 수용 기준 판정에 넣지 않은 확인</summary>
+  <ul>
+    <li>수용 기준의 잘못 목록 밖의 모양(<code>extra</code>): <code>R07-R4</code> 2개, <code>R07-R5</code> 13개, <code>R07-R6</code> 1개가 모두 불일치였다(태스크 단계 2의 확인).</li>
+    <li>줄 형식과 명령(태스크 단계 4의 명령, <code>C07-I1</code>·<code>C07-I2</code>): 일곱 요구사항의 종료 코드, 형식에 맞지 않는 입력, 어댑터의 출력 파일, 생성의 재현성과 크기 상한이 태스크의 기대 결과와 같았다.</li>
+    <li><code>lean/Oracles/Generate.lean</code>은 태스크 단계 2의 코드와 같다.</li>
+  </ul>
+</details>
+
+<h2>측정</h2>
+<table>
+  <tr><th>실행</th><th>걸린 시간</th><th>결과</th></tr>
+  <tr><td><code>R1</code>·<code>R2</code>·<code>R3</code>·<code>R6</code>·<code>R7</code>의 절차 1~10, 1~13(10번)</td><td>번마다 8~24초</td><td>모두 기대 결과</td></tr>
+  <tr><td><code>R4</code>의 절차 1~10 / 1~13</td><td>47초 / 81초</td><td>2000건 불일치 0 / 틀린 구현 28개</td></tr>
+  <tr><td><code>R5</code>의 절차 1~10(2000건) / 1~13(200건)</td><td>144초 / 210초</td><td>2000건 불일치 0 / 틀린 구현 113개</td></tr>
+  <tr><td>단계 4의 명령</td><td>42초</td><td>종료 0, 기대 결과</td></tr>
+  <tr><td>2차: <code>R5</code>의 절차 1~10(2000건)</td><td>159초</td><td>2000건 불일치 0</td></tr>
+</table>
+
+<h2>확인하지 못한 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>환경과 남긴 것</h2>
+<details>
+  <summary>확인한 환경, 끝난 뒤의 상태</summary>
+  <ul>
+    <li>Windows 11, 16코어, PowerShell 7.7.1, Lean 4.37.1(Lake 5.0.0).</li>
+    <li>빌드와 실행은 임시 폴더의 복사본에서 했고 끝난 뒤 그 복사본을 지웠다(1차, 2차 모두). 작업 트리의 <code>lean/</code>은 검증으로 바뀌지 않았다.</li>
+  </ul>
+</details>
+
+<h2>앞 차수</h2>
+<ul>
+  <li>1차 · 2026-12-26 · 통과 24, 미달 0, 미확인 0 · 2차와 달라진 것: 그 뒤 <code>knownWithoutOrders</code>의 문서 주석을 고쳤다.</li>
+</ul>
+
+</body>
+</html>

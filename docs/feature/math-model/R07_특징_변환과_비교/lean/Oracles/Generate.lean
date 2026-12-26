@@ -82,10 +82,16 @@ def genScaledQuantity (seed size : Nat) : ScaledQuantity :=
   ((near (pick seed 1 0 [1, -1, 2])).orElse fun _ => near 0).getD ⟨q, scaled q, «R07-R2» q⟩
 
 /-- Tags of different units. Their order differs from the order of the recycle counts, and some do
-not fit in 31 bits. -/
+not fit in 31 bits. Now and then two units have the same index, and then either of them may have the
+larger recycle count. -/
 def genTags (seed count : Nat) : List Nat :=
   let offset := draw seed 0 16384
-  (List.range count).map fun i => (i * 5437 + offset) % 16384 * 2 ^ 18 + draw seed (i + 1) 4 + 1
+  let recycle (i : Nat) := draw seed (i + 1) 4
+  (List.range count).map fun i =>
+    let shared := i % 2 = 1 ∧ chance (branch seed (i + 1)) 0 2
+    let slot := if shared then i - 1 else i
+    let count := if shared then (recycle slot + 1 + draw (branch seed (i + 1)) 1 3) % 4 else recycle i
+    (slot * 5437 + offset) % 16384 * 2 ^ 18 + count + 1
 
 /-- At most `size` units, often close to the number of rows. -/
 def genRoster (seed size : Nat) : Roster :=
@@ -209,7 +215,8 @@ def genStats (seed : Nat) : List Stats :=
       workerCount.getD side 0, mineralRate.getD side 0, vespeneRate.getD side 0⟩
 
 /-- At most `size` units in a list, and at most `size` values that are not 0 in each other list. Now
-and then the tracker knows what no replay tells it, so that those values are compared as well. -/
+and then the tracker knows what no replay tells it, so that those values are compared as well, and an
+observation lacks what the API always tells. -/
 def genFeatures (seed size : Nat) : List Features :=
   let loop := draw seed 0 20000 + 1
   let loops := (if chance seed 1 6 then loop else loop + 2) :: [loop - 1, loop, loop + 1]
@@ -231,27 +238,27 @@ def genFeatures (seed size : Nat) : List Features :=
   let enemyLayer := entries 26 cellCount 5
   let resources := genResources (branch seed 28) (indexes 28 cellCount)
   let sight := genSight (branch seed 30) (indexes 28 cellCount)
-  let trackerKnowsAll := chance seed 35 3
   (List.range 4).map fun s =>
     let isTracker := s = 0
-    let knowsAll := !isTracker || trackerKnowsAll
+    let vision := if isTracker then chance seed 35 3 else !chance (branch seed 36) s 1
+    let orders := if isTracker then chance seed 37 3 else !chance (branch seed 38) s 1
     { gameLoop := loops.getD s 0
-      stats := if isTracker && chance seed 31 2 then none else stats[s]?
+      stats := if chance (branch seed 31) s (if isTracker then 2 else 1) then none else stats[s]?
       ownRace := if chance (branch seed 32) s 7 then race else race % 3 + 1
       enemyRace :=
         if chance (branch seed 33) s 1 then 0
         else if chance (branch seed 34) s 6 then enemyRace else enemyRace % 3 + 1
-      visionKnown := knowsAll
-      ordersKnown := knowsAll
+      visionKnown := vision
+      ordersKnown := orders
       ownUnits := side s own
-      enemyUnits := if knowsAll then side s enemies else []
+      enemyUnits := if vision then side s enemies else []
       inProgress := (entriesOf s inProgress).filter fun entry =>
-        knowsAll || knownWithoutOrders.contains entry.1
+        orders || knownWithoutOrders.contains entry.1
       finished := entriesOf s finished
       ownLayer := entriesOf s ownLayer
-      enemyLayer := if knowsAll then entriesOf s enemyLayer else []
+      enemyLayer := if vision then entriesOf s enemyLayer else []
       resources := entriesOf s resources
-      visibility := if knowsAll then entriesOf s sight else [] }
+      visibility := if vision then entriesOf s sight else [] }
 
 def emptyFeatures : Features :=
   { gameLoop := 0, stats := none, ownRace := 1, enemyRace := 0, visionKnown := false,
@@ -278,7 +285,7 @@ before the end, or share a loop with an event or an action. -/
 def genRecording (seed size : Nat) : Recording :=
   let events := genLoops (branch seed 0) (draw seed 1 (size + 1)) 3
   let actions := (genLoops (branch seed 2) (draw seed 3 (size + 1)) 6).zipIdx.map fun (loop, i) =>
-    Action.mk loop ((draw seed 4 197 + i) % 197)
+    Action.mk loop (draw (branch seed 4) i 197)
   let horizon := pick seed 5 (draw seed 6 8 + 1) [draw seed 6 8 + 1, 22]
   let last := max (events.getLastD 0) ((actions.map (·.loop)).getLastD 0) + draw seed 7 3 * 5
   let samples := (List.range (draw seed 8 (size + 1))).map fun i =>

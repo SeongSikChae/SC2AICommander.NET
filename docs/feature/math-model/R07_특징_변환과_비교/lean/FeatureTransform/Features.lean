@@ -61,8 +61,9 @@ def ofOption : Option Rat → Side
 
 def toRat (b : Bool) : Rat := if b then 1 else 0
 
-/-- The action numbers of the targets whose work in progress is known without orders: buildings that
-do not come from another building, and units that come from a cocoon. -/
+/-- The action numbers of the targets whose work in progress is known without orders: units that
+come from a cocoon, and all buildings except Lair, Hive, GreaterSpire, PlanetaryFortress,
+OrbitalCommand and WarpGate. -/
 def knownWithoutOrders : List Nat :=
   [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23, 35, 36, 37, 38, 39, 40, 41,
     42, 43, 44, 45, 46, 47, 48, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 86, 88, 92, 100,
