@@ -1,0 +1,33 @@
+name = "unit-memory"
+
+[[lean_lib]]
+name = "UnitMemory"
+roots = ["UnitMemory.Basic", "UnitMemory.Read", "UnitMemory.Own", "UnitMemory.Snapshots", "UnitMemory.Others", "UnitMemory.Next"]
+
+[[lean_lib]]
+name = "Conformance"
+roots = ["Conformance.Oracle", "Conformance.Link"]
+
+[[lean_lib]]
+name = "Oracles"
+roots = ["Oracles.Wire", "Oracles.Generate"]
+
+[[lean_exe]]
+name = "oracle-R11-R1"
+root = "Oracles.R11R1"
+
+[[lean_exe]]
+name = "oracle-R11-R2"
+root = "Oracles.R11R2"
+
+[[lean_exe]]
+name = "oracle-R11-R3"
+root = "Oracles.R11R3"
+
+[[lean_exe]]
+name = "oracle-R11-R4"
+root = "Oracles.R11R4"
+
+[[lean_exe]]
+name = "model-adapter"
+root = "Oracles.ModelAdapter"
