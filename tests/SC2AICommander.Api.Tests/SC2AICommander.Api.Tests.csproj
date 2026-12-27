@@ -12,8 +12,17 @@
     <ProjectReference Include="..\..\src\SC2AICommander.Api\SC2AICommander.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <ProjectReference Include="..\..\src\SC2AICommander.Api.Sc2Process.Runtime.win\SC2AICommander.Api.Sc2Process.Runtime.win.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+    <Compile Remove="Sc2Process\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Include="..\..\src\SC2AICommander.Api\Protos\s2clientprotocol\*.proto" Link="TestData\s2clientprotocol\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SC2AICommander.Replay.Tests\TestData\Maps\AcropolisLE.SC2Map" Link="TestData\Maps\AcropolisLE.SC2Map" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

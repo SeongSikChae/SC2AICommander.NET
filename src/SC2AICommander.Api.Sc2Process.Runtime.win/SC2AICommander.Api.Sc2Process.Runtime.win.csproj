@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>SC2AICommander.Api.Sc2Process.Runtime</AssemblyName>
+    <RootNamespace>SC2AICommander.Api</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SC2AICommander.Api\SC2AICommander.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SC2AICommander.Api.Tests" />
+  </ItemGroup>
+
+</Project>

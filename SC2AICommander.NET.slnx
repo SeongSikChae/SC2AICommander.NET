@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/SC2AICommander.Api.Sc2Process.Runtime.win/SC2AICommander.Api.Sc2Process.Runtime.win.csproj" />
     <Project Path="src/SC2AICommander.Api/SC2AICommander.Api.csproj" />
     <Project Path="src/SC2AICommander.Core/SC2AICommander.Core.csproj" />
     <Project Path="src/SC2AICommander.GameData/SC2AICommander.GameData.csproj" />

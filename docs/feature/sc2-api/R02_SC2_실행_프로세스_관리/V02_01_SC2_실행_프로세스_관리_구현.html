@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>V02_01 SC2 실행 프로세스 관리 구현</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin-top: 32px; border-bottom: 1px solid #d9dee4; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #d9dee4; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; white-space: nowrap; }
+  .pass { color: #0b7a3b; font-weight: 600; white-space: nowrap; }
+  .fail { color: #b42318; font-weight: 600; white-space: nowrap; }
+  .skip { color: #8a6100; font-weight: 600; white-space: nowrap; }
+  .summary { border: 1px solid #d9dee4; border-left: 6px solid #0b7a3b; background: #f7faf8; padding: 12px 16px; margin: 12px 0 20px; }
+  .summary.bad { border-left-color: #b42318; background: #fdf6f5; }
+  .summary.warn { border-left-color: #8a6100; background: #fdfaf2; }
+  .summary p { margin: 4px 0; }
+  .counts span { display: inline-block; margin-right: 16px; }
+  .meta { width: auto; font-size: 13px; color: #52606d; }
+  .meta th, .meta td { border: none; padding: 2px 12px 2px 0; background: none; }
+  details { border: 1px solid #d9dee4; border-radius: 4px; margin: 8px 0; padding: 0 12px; }
+  details[open] { padding-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+  summary b { margin-right: 8px; }
+  details p, details li { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>V02_01 SC2 실행 프로세스 관리 구현</h1>
+
+<div class="summary">
+  <p><strong>SC2를 띄우고 준비를 기다리고 끝내는 기능의 수용 기준 31개가 모두 통과했습니다. 실제 SC2로 확인한 것을 포함합니다.</strong></p>
+  <p class="counts"><span class="pass">통과 31</span><span class="fail">미달 0</span><span class="skip">미확인 0</span></p>
+  <p>정해야 할 것: 없음</p>
+</div>
+
+<table class="meta">
+  <tr><th>태스크</th><td>T02_01</td></tr>
+  <tr><th>확인한 날짜</th><td>2026-12-27</td></tr>
+  <tr><th>확인한 커밋</th><td>43b0351 + 작업 트리</td></tr>
+  <tr><th>차수</th><td>1</td></tr>
+</table>
+
+<h2>판정</h2>
+<table>
+  <tr><th>ID</th><th>기준</th><th>결과</th><th>근거</th></tr>
+  <tr><td>R02-A1</td><td>지정한 설치 폴더의 빌드만으로 결과가 정해진다.</td><td class="pass">통과</td><td>가짜 SC2 테스트 1건 통과. <code>ExecuteInfo.txt</code>가 다른 설치를 가리켜도 지정한 폴더의 것만 떴습니다.</td></tr>
+  <tr><td>R02-A2</td><td>폴더를 지정하지 않으면 <code>ExecuteInfo.txt</code>의 설치 폴더를 찾아 띄운다.</td><td class="pass">통과</td><td>가짜 SC2 2행 통과. 문서 폴더가 옮겨진 PC의 실제 설치에서도 설치 폴더를 찾았습니다(1건).</td></tr>
+  <tr><td>R02-A3</td><td>설치를 찾지 못하면 띄우지 않고 <code>InstallationNotFound</code>로 알린다.</td><td class="pass">통과</td><td>10행 모두 통과했고 어느 가짜 SC2도 뜨지 않았습니다.</td></tr>
+  <tr><td>R02-A4</td><td>지정한 빌드를 고른다.</td><td class="pass">통과</td><td>가짜 SC2 테스트 1건 통과.</td></tr>
+  <tr><td>R02-A5</td><td>빌드를 지정하지 않으면 가장 높은 번호를 고른다.</td><td class="pass">통과</td><td>자릿수가 다른 번호와 걸러야 할 폴더를 섞은 테스트 1건 통과.</td></tr>
+  <tr><td>R02-A6</td><td>빌드가 없으면 설치된 번호와 함께 <code>BuildNotInstalled</code>로 알린다.</td><td class="pass">통과</td><td>3행 통과. 번호 목록이 [9, 20, 100], [], []였습니다.</td></tr>
+  <tr><td>R02-A7</td><td>0 이하의 빌드 번호와 제한 시간을 거절한다.</td><td class="pass">통과</td><td>거절 5행과 <code>TimeSpan.MaxValue</code> 1건 통과.</td></tr>
+  <tr><td>R02-A8</td><td><code>127.0.0.1</code>의 빈 포트에서만 듣고 창 모드로 뜬다.</td><td class="pass">통과</td><td>실제 SC2의 듣는 주소는 <code>127.0.0.1</code>의 API 포트와 6119뿐이었고, 창은 제목 표시줄이 있는 1040x759 크기였습니다. 포트 테스트 2건도 통과했습니다.</td></tr>
+  <tr><td>R02-A9</td><td>돌려받은 직후 ping에 답한다.</td><td class="pass">통과</td><td>실제 SC2에 한 번만 연결해 ping 답을 받았고, 프로세스 ID와 빌드 번호가 돌려준 값과 같았습니다.</td></tr>
+  <tr><td>R02-A10</td><td>포트를 남이 차지하면 준비로 보지 않고 알린다.</td><td class="pass">통과</td><td>ping에 답하는 가짜 서버 1건과 실제 SC2 1건 통과. 실제 SC2는 5.57초에 끝 코드 536936448로 끝났습니다.</td></tr>
+  <tr><td>R02-A11</td><td>준비 전에 끝 코드 0으로 끝나도 바로 실패로 알린다.</td><td class="pass">통과</td><td>끝 코드 0과 536936448의 2행이 1초 안에 통과했습니다.</td></tr>
+  <tr><td>R02-A12</td><td>제한 시간이 지나면 SC2를 끄고 <code>ReadyTimeout</code>으로 알린다.</td><td class="pass">통과</td><td>실제 SC2에 3초를 주면 3.08초에 알렸고 SC2가 끝나 있었습니다. 가짜 SC2 2초 행도 통과했습니다.</td></tr>
+  <tr><td>R02-A13</td><td>정하지 않은 제한 시간은 120초다.</td><td class="pass">통과</td><td>기본값 테스트 1건 통과. 계속 살아 있는 가짜 SC2는 120.08초에 실패를 알렸습니다.</td></tr>
+  <tr><td>R02-A14</td><td>준비 전에 취소하면 바로 알리고 SC2를 남기지 않는다.</td><td class="pass">통과</td><td>가짜 SC2 2행과 실제 SC2 1건 통과. 가짜 SC2 행은 고친 테스트로 다시 돌렸습니다.</td></tr>
+  <tr><td>R02-A15</td><td><code>ExecuteInfo.txt</code> 잠금이 제한 시간 안에 풀리면 띄우고, 아니면 시간 초과로 알린다.</td><td class="pass">통과</td><td>가짜 SC2 2행 통과. 실제 SC2는 3초 뒤 잠금을 풀었을 때 8.62초에 준비됐습니다.</td></tr>
+  <tr><td>R02-A16</td><td>다른 연결이 없으면 종료가 quit으로 끝낸다.</td><td class="pass">통과</td><td>실제 SC2의 게임 없음과 게임 중 2행이 <code>Exited</code>, 끝 코드 0이었습니다.</td></tr>
+  <tr><td>R02-A17</td><td>연결이 계속 붙어 있으면 10초 뒤에 강제 종료한다.</td><td class="pass">통과</td><td>9.5초에 SC2가 살아 있었고 10.12초에 <code>Killed</code>였습니다.</td></tr>
+  <tr><td>R02-A18</td><td>붙은 연결이 10초 안에 quit을 보내면 <code>Exited</code>다.</td><td class="pass">통과</td><td>실제 SC2 1건이 5.58초에 <code>Exited</code>, 끝 코드 0이었습니다.</td></tr>
+  <tr><td>R02-A19</td><td>결과를 알린 때 SC2가 끝나 있고 듣는 주소가 없다.</td><td class="pass">통과</td><td>실제 SC2의 종료 2가지와 띄우기 실패 2가지, 가짜 프로세스 4행이 모두 통과했습니다.</td></tr>
+  <tr><td>R02-A20</td><td>끝난 SC2의 종료와 거듭 부른 종료가 오류 없이 같은 값을 준다.</td><td class="pass">통과</td><td>실제 SC2 5행 통과. 예외가 없었고 결과가 표의 기대와 같았습니다.</td></tr>
+  <tr><td>R02-A21</td><td>동시에 띄운 둘이 서로 다른 포트를 쓴다.</td><td class="pass">통과</td><td>실제 SC2 둘이 각자의 포트에서 ping에 답했습니다. 포트 기록 테스트도 통과했습니다.</td></tr>
+  <tr><td>R02-A22</td><td>다른 SC2를 끄거나 객체가 수집돼도 SC2가 남는다.</td><td class="pass">통과</td><td>실제 SC2 1건 통과. 종료, 띄우기 실패, 가비지 수집 뒤에도 ping에 답했습니다.</td></tr>
+  <tr><td>R02-A23</td><td>띄운 프로그램이 끝나면 준비된 SC2도 끝난다.</td><td class="pass">통과</td><td>정상 끝, 처리되지 않은 예외, 강제 종료 3행 모두 SC2 둘이 5초 안에 끝났습니다.</td></tr>
+  <tr><td>R02-A24</td><td>준비 전에 프로그램이 죽어도 SC2가 남지 않는다.</td><td class="pass">통과</td><td>강제 종료와 처리되지 않은 예외 2행 모두 통과했습니다.</td></tr>
+  <tr><td>R02-A25</td><td>붙은 연결이 quit 없이 끊겨도 정상 종료한다.</td><td class="pass">통과</td><td>실제 SC2 4행이 1.9~8.1초에 <code>Exited</code>, 끝 코드 0이었습니다.</td></tr>
+  <tr><td>R02-A26</td><td>Windows 구현이 없으면 띄우지 않고 <code>InvalidOperationException</code>을 낸다.</td><td class="pass">통과</td><td><code>Api</code>만 참조한 콘솔이 그 예외와 <code>SC2_x64=0</code>을 출력했고 결과물에 Runtime dll이 없었습니다.</td></tr>
+  <tr><td>foundation/R01-A12</td><td>네 테스트 프로젝트가 MSTest로 돌아 모두 통과한다.</td><td class="pass">통과</td><td>솔루션 테스트가 끝 코드 0, 실패 0이었고 <code>MSTest</code> 참조 검색은 4줄이었습니다.</td></tr>
+  <tr><td>foundation/R01-A15</td><td>솔루션에 프로젝트가 모두 있고 빌드된다.</td><td class="pass">통과</td><td>프로젝트 9개(<code>src</code> 5, <code>tests</code> 4). 증분 빌드가 경고 0, 오류 0, 끝 코드 0이었습니다.</td></tr>
+  <tr><td>foundation/R01-A16</td><td>공통 빌드 설정과 패키지 버전이 한 곳에 있다.</td><td class="pass">통과</td><td>속성·<code>Version=</code> 검색 0줄, 결과물 확인 9개 모두 <code>True</code>, 두 props 파일이 기대 값과 같았습니다.</td></tr>
+  <tr><td>foundation/R01-A17</td><td><code>Api</code>와 <code>Api.Tests</code>의 참조가 정한 대로다.</td><td class="pass">통과</td><td>참조·패키지 명령의 기대 결과 6개가 모두 같았습니다.</td></tr>
+  <tr><td>foundation/R01-A18</td><td>Windows 구현은 Runtime 프로젝트에만 있다.</td><td class="pass">통과</td><td>Runtime 참조 1줄, 어셈블리 테스트 1건 통과, 소스 검색에서 나온 1줄은 주석이었습니다.</td></tr>
+</table>
+
+<h2>정해야 할 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>자세히</h2>
+<p>아래의 "가짜 SC2"는 테스트가 만든 작은 프로그램이고, "실제 SC2"는 <code>SC2_LIVE_TESTS=1</code>로 켠 테스트입니다. 테스트는 <code>dotnet test tests/SC2AICommander.Api.Tests/SC2AICommander.Api.Tests.csproj</code>에 클래스나 메서드 이름 필터와 <code>--logger "console;verbosity=detailed"</code>를 주어 돌렸습니다. 테스트가 태스크 검증 방법 표의 입력·순서·기대 결과를 확인하는지는 코드를 읽어 보았습니다.</p>
+
+<details><summary><b>R02-A1</b> 지정한 폴더</summary><p><code>Sc2InstallationTests.SpecifiedFolderAloneDecidesTheResult</code> 통과 1. 빌드 200을 지정하면 <code>BuildNotInstalled</code>(목록 [100])였고, 지정하지 않으면 지정한 폴더의 가짜 SC2만 시작 기록을 남겼습니다.</p></details>
+<details><summary><b>R02-A2</b> <code>ExecuteInfo.txt</code></summary><p><code>Sc2InstallationTests.ExecuteInfoFolderIsLaunched</code> 2행(LF+널, CRLF+널) 통과. 실제 SC2 쪽은 <code>Sc2LiveStartTests.DefaultInstallationIsFoundThroughDocuments</code> 통과 1로, SC2를 띄우지 않고 설치된 빌드 번호를 받았습니다. 문서 폴더가 기본 위치가 아닌 것을 확인했습니다.</p></details>
+<details><summary><b>R02-A3</b> 설치를 찾지 못함</summary><p><code>Sc2InstallationTests.UnusableInstallationIsReported</code> 10행 통과.</p></details>
+<details><summary><b>R02-A4</b> 지정한 빌드</summary><p><code>Sc2InstallationTests.SpecifiedBuildIsChosen</code> 통과 1.</p></details>
+<details><summary><b>R02-A5</b> 가장 높은 빌드</summary><p><code>Sc2InstallationTests.HighestInstalledBuildIsChosen</code> 통과 1.</p></details>
+<details><summary><b>R02-A6</b> 빌드 없음</summary><p><code>Sc2InstallationTests.MissingBuildIsReportedWithInstalledBuilds</code> 3행 통과.</p></details>
+<details><summary><b>R02-A7</b> 잘못된 인자</summary><p><code>Sc2ArgumentTests.InvalidArgumentsAreRejectedWithoutLaunching</code> 5행과 <code>HugeReadyTimeoutIsAccepted</code> 1건 통과.</p></details>
+<details><summary><b>R02-A8</b> 주소와 창</summary><p><code>Sc2LiveStartTests.ListensOnLoopbackInAWindow</code> 통과. 창은 (55,0)-(1095,759)로 화면을 덮지 않았습니다. <code>Sc2PortTests</code>의 <code>ReservationSkipsReservedAndExcludedPorts</code>, <code>DefaultCandidatesAreFreeAndDistinct</code> 통과 2.</p></details>
+<details><summary><b>R02-A9</b> 준비 직후 ping</summary><p><code>Sc2LiveStartTests.ReturnedProcessAnswersPing</code> 통과 1.</p></details>
+<details><summary><b>R02-A10</b> 남이 차지한 포트</summary><p><code>Sc2StartFailureTests.ImpostorOnPortIsNotReady</code> 통과 1. <code>Sc2LiveStartTests.SilentProgramOnPortIsExitedBeforeReady</code>는 <code>R02-A9</code>가 통과한 같은 실행에서 통과했습니다.</p></details>
+<details><summary><b>R02-A11</b> 준비 전에 끝남</summary><p><code>Sc2StartFailureTests.ExitBeforeReadyReportsExitCode</code> 2행 통과.</p></details>
+<details><summary><b>R02-A12</b> 시간 초과</summary><p><code>Sc2LiveStartTests.ReadyTimeoutLeavesNoProcess</code> 통과(3.08초). <code>Sc2StartFailureTests.ReadyTimeoutEndsFakeProcess</code> 통과.</p></details>
+<details><summary><b>R02-A13</b> 기본 제한 시간</summary><p><code>Sc2ArgumentTests.DefaultReadyTimeoutIsTwoMinutes</code> 통과, <code>Sc2LiveStartTests.DefaultReadyTimeoutElapsesBeforeFailing</code> 통과(120.08초). <code>Sc2Process.cs</code>에서 <code>options ?? new Sc2LaunchOptions()</code> 검색은 1줄이었습니다.</p></details>
+<details><summary><b>R02-A14</b> 취소</summary><p>처음 확인에서는 가짜 SC2의 취소 행 테스트가 <code>WaitForExit(0)</code> 대신 <code>HasExited</code>만 봐서 미확인이었습니다. <code>Sc2StartFailureTests.cs</code>를 검증 방법대로 고친 뒤 코드를 읽어 다시 확인했습니다. 첫 행은 가짜 SC2의 시작 기록이 없음을, 둘째 행은 미리 잡은 프로세스 핸들의 <code>WaitForExit(0)</code>가 true임을 보고, 두 행 모두 취소한 뒤 5초 안인지 봅니다. 둘째 행의 1초는 가짜 SC2의 프로세스 핸들을 연 때부터 셉니다.</p><p><code>Sc2StartFailureTests.CancellationStopsFakeProcess</code>를 다시 돌려 2행 통과, 끝 코드 0이었습니다. <code>Sc2LiveStartTests.CancellationLeavesNoProcess</code>는 처음 확인에서 통과했고 그 뒤 이 테스트와 제품 코드가 바뀌지 않아 다시 돌리지 않았습니다.</p></details>
+<details><summary><b>R02-A15</b> 잠긴 <code>ExecuteInfo.txt</code></summary><p><code>Sc2StartFailureTests.LockedExecuteInfoCountsAgainstReadyTimeout</code> 2행과 <code>Sc2LiveStartTests.BecomesReadyAfterExecuteInfoIsUnlocked</code> 통과(8.62초).</p></details>
+<details><summary><b>R02-A16</b> quit으로 종료</summary><p><code>Sc2LiveStopTests.StopQuitsIdleAndInGame</code> 2행 통과. 종료에 게임 없음 0.77초, 게임 중 1.88초가 걸렸습니다.</p></details>
+<details><summary><b>R02-A17</b> 강제 종료</summary><p><code>Sc2LiveStopTests.StopKillsAfterTenSecondsWhileAttached</code> 통과 1.</p></details>
+<details><summary><b>R02-A18</b> 붙은 연결의 quit</summary><p><code>Sc2LiveStopTests.StopReportsExitedWhenAttachedConnectionQuits</code> 통과 1.</p></details>
+<details><summary><b>R02-A19</b> 남은 것 없음</summary><p><code>Sc2LiveStopTests.EndedProcessHasNoListener</code> 4행(<code>Exited</code>, <code>Killed</code>, 시간 초과, 취소)과 <code>Sc2ProcessEndTests.CompletesOnlyAfterOwnListenersAreGone</code> 4행 통과.</p></details>
+<details><summary><b>R02-A20</b> 거듭 부른 종료</summary><p><code>Sc2LiveStopTests.RepeatedAndOverlappingStopsReturnSameResult</code> 5행 통과.</p></details>
+<details><summary><b>R02-A21</b> 동시 띄우기</summary><p><code>Sc2LiveStartTests.ConcurrentStartsUseDifferentPorts</code>와 <code>Sc2PortTests.ReservationSkipsReservedAndExcludedPorts</code> 통과.</p></details>
+<details><summary><b>R02-A22</b> 끝내지 않음</summary><p><code>Sc2LiveStartTests.OtherAndCollectedInstancesKeepRunning</code> 통과 1.</p></details>
+<details><summary><b>R02-A23</b> 프로그램이 끝남</summary><p><code>Sc2LiveHostTests.HostEndLeavesNoReadySc2</code> 3행 통과.</p></details>
+<details><summary><b>R02-A24</b> 준비 전에 프로그램이 죽음</summary><p><code>Sc2LiveHostTests.HostDeathBeforeReadyLeavesNoSc2</code> 2행 통과.</p></details>
+<details><summary><b>R02-A25</b> quit 없이 끊긴 연결</summary><p><code>Sc2LiveStopTests.StopQuitsAfterAttachedConnectionDrops</code> 4행 통과. 걸린 시간은 1.91초, 6.69초, 3.38초, 8.09초였습니다.</p></details>
+<details><summary><b>R02-A26</b> 구현 없음</summary><p>솔루션 밖 임시 콘솔에서 <code>SC2AICommander.Api</code>만 참조해 <code>StartAsync</code>를 불렀습니다. 출력은 <code>System.InvalidOperationException</code>과 <code>SC2_x64=0</code>이었고 dll에 <code>SC2AICommander.Api.Sc2Process.Runtime.dll</code>이 없었습니다.</p></details>
+<details><summary><b>foundation/R01-A12</b> 솔루션 테스트</summary><p><code>SC2_LIVE_TESTS</code> 없이 <code>dotnet test SC2AICommander.NET.slnx</code>: Core 12, GameData 16, Replay 60 통과, Api 44 통과·33 건너뜀(<code>Sc2Live</code> 테스트), 실패 0.</p></details>
+<details><summary><b>foundation/R01-A15</b> 목록과 빌드</summary><p><code>dotnet sln SC2AICommander.NET.slnx list</code>와 <code>dotnet build SC2AICommander.NET.slnx</code>를 돌렸습니다.</p></details>
+<details><summary><b>foundation/R01-A16</b> 공통 설정</summary><p>태스크 검증 방법의 속성·<code>Version=</code> 검색, 결과물 확인 명령, 두 props 파일 읽기를 했습니다.</p></details>
+<details><summary><b>foundation/R01-A17</b> 참조</summary><p><code>dotnet list ... reference</code>·<code>package</code>와 <code>Grpc.Tools</code>, <code>IsOSPlatform</code> 검색 6가지를 돌렸습니다.</p></details>
+<details><summary><b>foundation/R01-A18</b> Windows 구현의 위치</summary><p>Runtime의 참조 목록, <code>Sc2FacadeTests.ApiAssemblyHasNoProcessOrNativeCalls</code>, <code>Api</code> 소스 검색을 했습니다. 검색에 나온 1줄은 <code>Sc2LaunchOptions.cs</code>의 주석입니다.</p></details>
+
+<h2>측정</h2>
+<table>
+  <tr><th>실행</th><th>걸린 시간</th><th>결과</th></tr>
+  <tr><td><code>dotnet build SC2AICommander.NET.slnx</code>(증분)</td><td>재지 않음</td><td>끝 코드 0, 경고 0, 오류 0</td></tr>
+  <tr><td><code>dotnet test SC2AICommander.NET.slnx</code></td><td>42초</td><td>끝 코드 0, 통과 132, 건너뜀 33</td></tr>
+  <tr><td>SC2 없이 도는 <code>Sc2*</code> 테스트(설치 / 인자 / 포트 / 띄우기 실패 / 끝남 / facade)</td><td>합쳐 약 38초</td><td>18 / 7 / 2 / 8 / 4 / 1건 모두 통과</td></tr>
+  <tr><td><code>CancellationStopsFakeProcess</code> 다시 확인</td><td>2.0초</td><td>끝 코드 0, 2건 통과</td></tr>
+  <tr><td>실제 SC2 <code>Sc2LiveStartTests</code></td><td>3.0분</td><td>10건 통과</td></tr>
+  <tr><td>실제 SC2 <code>Sc2LiveStopTests</code>(두 묶음)</td><td>1.4분, 1.8분</td><td>8건, 9건 통과</td></tr>
+  <tr><td>실제 SC2 <code>Sc2LiveHostTests</code>(두 묶음)</td><td>51초, 9초</td><td>3건, 2건 통과</td></tr>
+</table>
+
+<h2>확인하지 못한 것</h2>
+<ul>
+  <li>수용 기준 가운데에는 없음</li>
+  <li>수용 기준 밖: Windows가 아닌 곳에서 테스트 프로젝트가 빌드되는지(이 스펙의 범위 밖 OS)</li>
+</ul>
+
+<h2>환경과 남긴 것</h2>
+<details>
+  <summary>확인한 환경, 끝난 뒤의 상태</summary>
+  <ul>
+    <li>Windows 11, .NET 10 대상 빌드. 실제 SC2 테스트는 세션이 <code>Active</code>이고 SC2가 떠 있지 않으며 공용 잠금 파일을 만든 상태에서 돌렸습니다.</li>
+    <li>끝난 뒤 SC2 프로세스 0개, 공용 잠금 파일 없음, 테스트의 임시 폴더 없음.</li>
+    <li><code>R02-A14</code>를 뺀 30개는 처음 확인에서, <code>R02-A14</code>의 가짜 SC2 행은 테스트를 고친 뒤에 확인했습니다. 다시 확인하는 동안 실제 SC2는 띄우지 않았습니다.</li>
+  </ul>
+</details>
+
+<h2>앞 차수</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+</body>
+</html>

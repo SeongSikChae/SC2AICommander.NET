@@ -9,4 +9,9 @@
     <Protobuf Include="Protos\s2clientprotocol\*.proto" ProtoRoot="Protos" GrpcServices="None" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="SC2AICommander.Api.Sc2Process.Runtime" />
+    <InternalsVisibleTo Include="SC2AICommander.Api.Tests" />
+  </ItemGroup>
+
 </Project>
