@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>V03_01 SC2 API 클라이언트 구현</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin-top: 32px; border-bottom: 1px solid #d9dee4; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #d9dee4; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; white-space: nowrap; }
+  .pass { color: #0b7a3b; font-weight: 600; white-space: nowrap; }
+  .fail { color: #b42318; font-weight: 600; white-space: nowrap; }
+  .skip { color: #8a6100; font-weight: 600; white-space: nowrap; }
+  .summary { border: 1px solid #d9dee4; border-left: 6px solid #0b7a3b; background: #f7faf8; padding: 12px 16px; margin: 12px 0 20px; }
+  .summary.bad { border-left-color: #b42318; background: #fdf6f5; }
+  .summary.warn { border-left-color: #8a6100; background: #fdfaf2; }
+  .summary p { margin: 4px 0; }
+  .counts span { display: inline-block; margin-right: 16px; }
+  .meta { width: auto; font-size: 13px; color: #52606d; }
+  .meta th, .meta td { border: none; padding: 2px 12px 2px 0; background: none; }
+  details { border: 1px solid #d9dee4; border-radius: 4px; margin: 8px 0; padding: 0 12px; }
+  details[open] { padding-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+  summary b { margin-right: 8px; }
+  details p, details li { font-size: 14px; }
+  figure { margin: 12px 0; }
+  figure img { max-width: 100%; border: 1px solid #d9dee4; }
+  figcaption { font-size: 13px; color: #52606d; }
+</style>
+</head>
+<body>
+
+<h1>V03_01 SC2 API 클라이언트 구현</h1>
+
+<div class="summary">
+  <p><strong>수용 기준 34개를 검증 방법대로 확인했고 모두 통과했다. 오래 기다리는 시험과 실제 SC2 시험도 실행했다.</strong></p>
+  <p class="counts"><span class="pass">통과 34</span><span class="fail">미달 0</span><span class="skip">미확인 0</span></p>
+  <p>정해야 할 것: 없음</p>
+</div>
+
+<table class="meta">
+  <tr><th>태스크</th><td>T03_01</td></tr>
+  <tr><th>확인한 날짜</th><td>2026-12-27</td></tr>
+  <tr><th>확인한 커밋</th><td>ae138a5 + 작업 트리</td></tr>
+  <tr><th>차수</th><td>1</td></tr>
+</table>
+
+<h2>판정</h2>
+<table>
+  <tr><th>ID</th><th>기준</th><th>결과</th><th>근거</th></tr>
+  <tr><td>R03-A1</td><td>실행 중인 SC2에 보낸 Ping과 AvailableMaps에 같은 종류의 응답이 오고 baseBuild가 같다.</td><td class="pass">통과</td><td>실제 SC2 시험 PingAndAvailableMapsAnswer 통과 1(7초).</td></tr>
+  <tr><td>R03-A2</td><td>새로 연결하면 요청을 보내기 전에 상태가 SC2의 상태와 같다.</td><td class="pass">통과</td><td>StatusIsKnownRightAfterConnect 통과 1. 게임 전에는 Launched, 게임 중 새 연결은 InGame이었다.</td></tr>
+  <tr><td>R03-A3</td><td>올바른 ping 답을 받지 못하는 연결은 제한 시간 전에 ConnectFailed다.</td><td class="pass">통과</td><td>서버 시험 5행 통과 5(가장 긴 행 2초). 이미 연결이 붙은 SC2에는 0.013초에 ConnectFailed였고 앞 연결은 계속 답했다.</td></tr>
+  <tr><td>R03-A4</td><td>연결이 실패, 시간 초과, 취소로 끝나면 서버에 연결이 남지 않는다.</td><td class="pass">통과</td><td>FailedConnectLeavesNoConnection 3행 통과 3. 세 행 모두 1초 안에 서버가 연결 끝을 보았다.</td></tr>
+  <tr><td>R03-A5</td><td>잇달아 보낸 요청의 id가 모두 다르고 요청마다 자기 응답이 온다.</td><td class="pass">통과</td><td>ResultsMatchTheirRequests 통과 1. id 41개가 모두 달랐고 결과 40개가 보낸 응답과 같았다.</td></tr>
+  <tr><td>R03-A6</td><td>넘긴 Request는 바뀌지 않고 다시 보내도 자기 응답이 온다.</td><td class="pass">통과</td><td>CallerRequestIsNotChanged 2행 통과 2.</td></tr>
+  <tr><td>R03-A7</td><td>요청은 앞 응답 뒤에 부른 순서대로 하나씩 나간다.</td><td class="pass">통과</td><td>겹쳐 부른 10개의 순서 시험 통과 1, 시간 초과·취소 뒤 늦은 답을 기다리는 시험 통과 2.</td></tr>
+  <tr><td>R03-A8</td><td>요청이 없거나 기다리는 동안 스스로 보내는 프레임이 없다.</td><td class="pass">통과</td><td>65초 시험 통과 1(ping 뒤 프레임이 0개, 요청 1개뿐). 소스 검색은 KeepAliveInterval = TimeSpan.Zero 한 줄과 Proxy = null 한 줄만 냈다.</td></tr>
+  <tr><td>R03-A9</td><td>SC2에 붙어 65초 쉰 뒤에도 요청마다 같은 종류의 응답이 온다.</td><td class="pass">통과</td><td>IdleClientStaysConnected 통과 1(1분 11초). Ping, AvailableMaps, Ping이 모두 맞게 왔다.</td></tr>
+  <tr><td>R03-A10</td><td>조각난 큰 응답이 그대로 돌아온다.</td><td class="pass">통과</td><td>LargeFragmentedResponseIsReturnedWhole 통과 1(32MiB).</td></tr>
+  <tr><td>R03-A11</td><td>답이 아닌 것이 오면 ConnectionLost이고 뒤 요청은 나가지 않는다.</td><td class="pass">통과</td><td>ForeignMessageDropsTheConnection 4행 통과 4.</td></tr>
+  <tr><td>R03-A12</td><td>SC2가 강제로 끝나면 기다리던 요청과 뒤 요청이 ConnectionLost다.</td><td class="pass">통과</td><td>KilledSc2EndsAllRequests 통과 1. 앞의 두 요청은 0.077초, 뒤 요청은 0.001초 안에 끝났다.</td></tr>
+  <tr><td>R03-A13</td><td>끊긴 뒤 다시 연결하지 않는다.</td><td class="pass">통과</td><td>DroppedConnectionIsNotReopened 통과 1. 5초 뒤에도 서버가 받은 연결은 1개였다.</td></tr>
+  <tr><td>R03-A14</td><td>답이 없으면 부른 때부터의 제한 시간에 Timeout이다.</td><td class="pass">통과</td><td>SilentServerEndsWithTimeoutAtTheLimit 7행 통과 7. 걸린 시간이 모두 행마다 정한 1초 폭 안이었다.</td></tr>
+  <tr><td>R03-A15</td><td>정하지 않은 제한 시간은 120초다.</td><td class="pass">통과</td><td>DefaultTimeoutIsTwoMinutes 통과 1. 속성 값 120초, 연결과 요청이 120.007초와 120.013초에 Timeout이었다.</td></tr>
+  <tr><td>R03-A16</td><td>0 이하 제한 시간은 보내지 않고 거절한다.</td><td class="pass">통과</td><td>NonPositiveTimeoutIsRejectedWithoutSending 6행 통과 6.</td></tr>
+  <tr><td>R03-A17</td><td>제한 없음을 주면 클라이언트의 제한 시간이 지난 뒤의 답도 받는다.</td><td class="pass">통과</td><td>3초 뒤 답하는 시험 통과 1, 125초 뒤 답하는 세 경우의 시험 통과 1.</td></tr>
+  <tr><td>R03-A18</td><td>기다리는 중 취소하면 OperationCanceledException이다.</td><td class="pass">통과</td><td>CancellationEndsTheWait 3행 통과 3(각 1초 안).</td></tr>
+  <tr><td>R03-A19</td><td>늦은 답 뒤의 요청은 같은 연결로 가서 자기 응답을 받는다.</td><td class="pass">통과</td><td>LateAnswerIsDroppedAndConnectionReused 2행 통과 2.</td></tr>
+  <tr><td>R03-A20</td><td>실시간 관측을 취소하고 바로 다른 요청을 불러도 SC2가 끝나지 않는다.</td><td class="pass">통과</td><td>CanceledRealtimeObservationKeepsSc2Alive 통과 1(33초). ping 두 번이 모두 답을 받았고 SC2 프로세스가 살아 있었다.</td></tr>
+  <tr><td>R03-A21</td><td>보내기 전에 취소·시간 초과된 요청은 서버에 오지 않는다.</td><td class="pass">통과</td><td>UnsentRequestIsNeverSent 3행 통과 3.</td></tr>
+  <tr><td>R03-A22</td><td>SC2의 거절은 RequestFailed이고 오류 글, 상태, 응답이 같다.</td><td class="pass">통과</td><td>서버 시험 통과 1, 실제 SC2 시험 통과 1. SC2의 오류 글에 CreateGame이 있었고 뒤의 ping이 답을 받았다.</td></tr>
+  <tr><td>R03-A23</td><td>종류별 오류는 RequestFailed이고 이름과 자세한 글이 담긴다.</td><td class="pass">통과</td><td>TypeErrorFailsTheRequest 7행 통과 7.</td></tr>
+  <tr><td>R03-A24</td><td>내용과 최상위 오류가 함께 오면 응답을 돌려준다.</td><td class="pass">통과</td><td>WarningIsReturnedWithTheResponse 통과 1.</td></tr>
+  <tr><td>R03-A25</td><td>게임 흐름에서 상태가 응답의 상태를 따른다.</td><td class="pass">통과</td><td>StatusFollowsGameFlow 통과 1. 다섯 요청의 상태가 표대로였고 start_replay는 LaunchError로 실패하며 Launched가 되었다.</td></tr>
+  <tr><td>R03-A26</td><td>실패한 응답과 늦은 답의 상태도 반영한다.</td><td class="pass">통과</td><td>StatusFollowsFailedAndLateResponses 통과 1.</td></tr>
+  <tr><td>R03-A27</td><td>막는 표의 짝만 보내지 않고 NotAllowedInStatus다.</td><td class="pass">통과</td><td>BlockedPairsAreNotSent 7개 상태 통과 7(oneof 22개와 빈 요청, 막는 짝 44개).</td></tr>
+  <tr><td>R03-A28</td><td>보낼 차례의 상태로 막을지 정한다.</td><td class="pass">통과</td><td>BlockingUsesTheStatusAtSendTime 4행 통과 4.</td></tr>
+  <tr><td>R03-A29</td><td>닫으면 기다리던 요청이 ObjectDisposedException이고 연결이 끊긴다.</td><td class="pass">통과</td><td>DisposeEndsWaitingRequests 통과 1.</td></tr>
+  <tr><td>R03-A30</td><td>닫은 뒤 새 클라이언트가 같은 SC2에 연결한다.</td><td class="pass">통과</td><td>DisposedClientLeavesSc2Connectable 통과 1.</td></tr>
+  <tr><td>R03-A31</td><td>닫은 클라이언트의 요청은 ObjectDisposedException이고 다시 닫아도 된다.</td><td class="pass">통과</td><td>DisposedClientRejectsRequests 2행 통과 2.</td></tr>
+  <tr><td>R03-A32</td><td>보낸 요청마다 실제 값을 담은 기록이 한 번 남는다.</td><td class="pass">통과</td><td>EachSentRequestIsLoggedOnce 통과 1. 서버가 받은 요청 11개에 기록 11개였고 여섯 가지 끝난 까닭이 맞았다.</td></tr>
+  <tr><td>R03-A33</td><td>내용 기록을 켰을 때만 내용이 남는다.</td><td class="pass">통과</td><td>ContentIsLoggedOnlyWhenEnabled 2행 통과 2.</td></tr>
+  <tr><td>R03-A34</td><td>프록시가 설정되어 있어도 서버에 바로 연결한다.</td><td class="pass">통과</td><td>Sc2ClientProxyTests만 돌려 통과 1, 건너뜀 0. 대조 연결은 프록시에 갔고 클라이언트는 서버에 바로 왔다.</td></tr>
+</table>
+
+<h2>정해야 할 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>자세히</h2>
+<details>
+  <summary><b>R03-A3~A7, A10, A11, A13, A14, A16~A19, A21~A24, A26~A29, A31~A34</b> SC2 없이 늘 도는 시험</summary>
+  <p>저장소 루트에서 <code>dotnet test tests/SC2AICommander.Api.Tests/SC2AICommander.Api.Tests.csproj --filter "FullyQualifiedName~&lt;클래스&gt;" --logger "console;verbosity=detailed"</code>를 클래스마다 따로 돌렸다. 모두 끝 코드 0, 실패 0, 건너뜀 0이었다.</p>
+  <p>통과 수: Connect 9, Proxy 1, Request 7, Disconnect 5, Timeout 23, Error 9, Status 12, Dispose 3, Log 3으로 합 72개다(클래스 이름은 <code>Sc2Client…Tests</code>).</p>
+</details>
+<details>
+  <summary><b>R03-A8</b> 소스 검색</summary>
+  <p><code>Select-String -Path src/SC2AICommander.Api/Sc2Client/*.cs -CaseSensitive -Pattern 'KeepAlive', 'Proxy'</code>는 <code>Sc2Connection.cs</code>의 <code>Proxy = null</code>(17행)과 <code>KeepAliveInterval = TimeSpan.Zero</code>(18행) 두 줄만 냈다.</p>
+</details>
+<details>
+  <summary><b>R03-A8, A15, A17</b> 오래 기다리는 시험</summary>
+  <p><code>SC2_LIVE_TESTS=1</code>로 <code>FullyQualifiedName~Sc2ClientLongWaitTests</code>를 돌렸다. 끝 코드 0, 통과 3, 건너뜀 0이었다.</p>
+</details>
+<details>
+  <summary><b>R03-A1~A3, A9, A12, A20, A22, A25, A30</b> 실제 SC2 시험</summary>
+  <p>대화형 세션이 <code>Active</code>이고 <code>SC2_x64</code> 프로세스가 없으며 공용 잠금 파일을 새로 만든 상태에서, <code>SC2_LIVE_TESTS=1</code>로 <code>FullyQualifiedName~Sc2LiveClientTests</code>를 돌렸다. 끝 코드 0, 통과 9, 건너뜀 0이었다.</p>
+  <p>A22에서 SC2가 보낸 오류 글은 <code>Must first start a game with CreateGame or specify ports to join another client's game</code>이었다.</p>
+</details>
+
+<h2>측정</h2>
+<table>
+  <tr><th>실행</th><th>걸린 시간</th><th>결과</th></tr>
+  <tr><td>솔루션 빌드(<code>dotnet build SC2AICommander.NET.slnx --no-incremental</code>)</td><td>3초</td><td>끝 코드 0, 경고 0, 오류 0</td></tr>
+  <tr><td>SC2 없이 도는 클라이언트 시험(클래스 9개)</td><td>클래스마다 1~22초</td><td>통과 72, 실패 0, 건너뜀 0</td></tr>
+  <tr><td>오래 기다리는 시험</td><td>5분 11초</td><td>통과 3</td></tr>
+  <tr><td>실제 SC2 시험</td><td>2분 54초</td><td>통과 9</td></tr>
+  <tr><td>솔루션 전체(<code>dotnet test SC2AICommander.NET.slnx</code>, <code>SC2_LIVE_TESTS</code> 없음)</td><td>가장 긴 프로젝트 1분 19초</td><td>끝 코드 0, 통과 204, 실패 0, 건너뜀 45(모두 <code>SC2_LIVE_TESTS</code>로 켜는 시험)</td></tr>
+</table>
+
+<h2>확인하지 못한 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>환경과 남긴 것</h2>
+<details>
+  <summary>확인한 환경, 끝난 뒤의 상태</summary>
+  <ul>
+    <li>Windows 11(빌드 26300), .NET SDK 11.0.101, .NET 런타임 10.0.16, SC2 빌드 97563에서 돌렸다.</li>
+    <li>끝난 뒤 <code>SC2_x64</code> 프로세스는 남지 않았고, 만든 잠금 파일은 지웠으며, <code>SC2_LIVE_TESTS</code>는 비웠다.</li>
+    <li>구현 코드와 시험 코드는 고치지 않았다.</li>
+  </ul>
+</details>
+
+<h2>앞 차수</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+</body>
+</html>

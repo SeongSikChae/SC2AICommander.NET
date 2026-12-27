@@ -18,6 +18,8 @@
 
   <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
     <Compile Remove="Sc2Process\**" />
+    <Compile Remove="Sc2Client\Sc2LiveClientTests.cs" />
+    <Compile Remove="Sc2Client\Sc2ClientLongWaitTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
