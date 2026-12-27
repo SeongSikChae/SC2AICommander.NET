@@ -52,7 +52,8 @@ def genSnapshot (slot : Nat) (place : Rat × Rat) (side : Side) (seed : Nat) : O
     some ⟨snapshotTag slot seed, side, genBuilding seed 1, draw seed 2 4 != 0, place.1, place.2⟩
   else none
 
-/-- The unit at a position as it is in memory: nothing, an own unit, or a unit of another side. -/
+/-- An own unit at a position, or none. `genRemembered` fills a position only from other values of the same draw, so no
+tag is both own and remembered, which `Memory.Valid` forbids. -/
 def genOwn (loop seed position : Nat) : Option LiveUnit :=
   if draw seed 0 6 < 2 ∧ 0 < loop then
     some ⟨unitTagAt position, genType seed 1, pick seed 2 1 [1, 1, 2], draw seed 3 3 != 0⟩
@@ -124,7 +125,7 @@ def genUnitLine (seed position : Nat) : Option UnitLine :=
     some ⟨2 ^ 32 + unitTagAt position, display, side, genType seed 4,
       if draw seed 5 2 = 0 then 0 else ownerOf side, genProgress seed 6, place.1, place.2⟩
 
-/-- A line that stands for no unit: a placeholder, or a contact without a tag. -/
+/-- A line that stands for no unit: a placeholder, or a line without a tag. -/
 def genOtherLine (seed : Nat) : Option UnitLine :=
   let place := genPlace seed 1
   match draw seed 0 5 with
@@ -132,6 +133,7 @@ def genOtherLine (seed : Nat) : Option UnitLine :=
   | 1 => some ⟨0, .visible, .enemy, 0, 0, none, place.1, place.2⟩
   | 2 => some ⟨2 ^ 32 + unitTagAt (draw seed 3 4), .placeholder, .own, genType seed 2, 1, none, place.1, place.2⟩
   | 3 => some ⟨0, .hidden, .enemy, genType seed 2, 2, some 1, place.1, place.2⟩
+  | 4 => some ⟨0, .snapshot, .enemy, genType seed 2, 2, some 1, place.1, place.2⟩
   | _ => none
 
 /-- A snapshot line. The low 32 bits of its tag can be those of a unit. -/

@@ -27,7 +27,7 @@ def Step.StandsFor (s : Step) (q : Snapshot) (r : Remembered) : Prop :=
 instance (s : Step) (q : Snapshot) (r : Remembered) : Decidable (s.StandsFor q r) := by
   unfold Step.StandsFor; infer_instance
 
-/-- The snapshot stands for a unit in memory, or did in the observation before. -/
+/-- The snapshot stands for a unit in memory, or did in an earlier observation and has been shown in every one since. -/
 def Step.Explained (s : Step) (q : Snapshot) : Prop :=
   q.tag ∈ s.memory.linked ∨ ∃ r ∈ s.memory.others, s.Unseen r.tag ∧ s.StandsFor q r
 
