@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>V04_01 게임 생성·참가 흐름 구현</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin-top: 32px; border-bottom: 1px solid #d9dee4; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #d9dee4; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; white-space: nowrap; }
+  .pass { color: #0b7a3b; font-weight: 600; white-space: nowrap; }
+  .fail { color: #b42318; font-weight: 600; white-space: nowrap; }
+  .skip { color: #8a6100; font-weight: 600; white-space: nowrap; }
+  .summary { border: 1px solid #d9dee4; border-left: 6px solid #0b7a3b; background: #f7faf8; padding: 12px 16px; margin: 12px 0 20px; }
+  .summary.bad { border-left-color: #b42318; background: #fdf6f5; }
+  .summary.warn { border-left-color: #8a6100; background: #fdfaf2; }
+  .summary p { margin: 4px 0; }
+  .counts span { display: inline-block; margin-right: 16px; }
+  .meta { width: auto; font-size: 13px; color: #52606d; }
+  .meta th, .meta td { border: none; padding: 2px 12px 2px 0; background: none; }
+  details { border: 1px solid #d9dee4; border-radius: 4px; margin: 8px 0; padding: 0 12px; }
+  details[open] { padding-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+  summary b { margin-right: 8px; }
+  details p, details li { font-size: 14px; }
+  figure { margin: 12px 0; }
+  figure img { max-width: 100%; border: 1px solid #d9dee4; }
+  figcaption { font-size: 13px; color: #52606d; }
+</style>
+</head>
+<body>
+
+<h1>V04_01 게임 생성·참가 흐름 구현</h1>
+
+<div class="summary">
+  <p><strong>수용 기준 43개를 검증 방법대로 확인했고 모두 통과했다. 실제 SC2 시험과 오래 기다리는 시험은 구현 단계의 마지막 실행 결과를 썼다.</strong></p>
+  <p class="counts"><span class="pass">통과 43</span><span class="fail">미달 0</span><span class="skip">미확인 0</span></p>
+  <p>정해야 할 것: 없음</p>
+</div>
+
+<table class="meta">
+  <tr><th>태스크</th><td>T04_01</td></tr>
+  <tr><th>확인한 날짜</th><td>2026-12-28</td></tr>
+  <tr><th>확인한 커밋</th><td>ca2229b + 작업 트리</td></tr>
+  <tr><th>차수</th><td>1</td></tr>
+</table>
+
+<h2>판정</h2>
+<table>
+  <tr><th>ID</th><th>기준</th><th>결과</th><th>근거</th></tr>
+  <tr><td>R04-A1</td><td>아무 행동도 하지 않으면 우리가 지고, 저장한 리플레이가 같은 결과를 준다.</td><td class="pass">통과</td><td>실제 SC2에서 10200루프에 우리 Defeat, 내장 AI Victory가 왔고 저장한 파일의 replay_info가 같은 짝을 주었다. 통과 1.</td></tr>
+  <tr><td>R04-A2</td><td>만든 게임의 플레이어·종족·난이도·PlayerId와 요청의 빌드가 준 값과 같다.</td><td class="pass">통과</td><td>실제 SC2의 game_info에서 참가자 Zerg, 컴퓨터 Protoss·Hard를 확인했다(통과 1). 서버 시험은 create_game과 join_game의 값을 확인했다(통과 2).</td></tr>
+  <tr><td>R04-A3</td><td>빌드를 정하지 않으면 RandomBuild다.</td><td class="pass">통과</td><td>서버에 온 컴퓨터 player_setup에 ai_build가 있고 RandomBuild였다. 통과 1.</td></tr>
+  <tr><td>R04-A4</td><td>쓸 수 없는 종족·난이도·빌드는 보내지 않고 거절한다.</td><td class="pass">통과</td><td>14행 모두 ArgumentOutOfRangeException이었고 서버에는 ping만 왔다. 통과 14.</td></tr>
+  <tr><td>R04-A5</td><td>절대 경로와 Maps 기준 상대 경로의 맵으로 게임이 시작된다.</td><td class="pass">통과</td><td>실제 SC2에서 두 경로 모두 local_map_path가 준 글(역슬래시는 /)과 같고 첫 진행이 4루프였다. 통과 2.</td></tr>
+  <tr><td>R04-A6</td><td>없는 맵과 맵이 아닌 파일은 RequestFailed와 SC2의 오류 글로 알린다.</td><td class="pass">통과</td><td>실제 SC2에서 InvalidMapPath, LaunchError가 왔고 게임이 돌아오지 않았다. 통과 2.</td></tr>
+  <tr><td>R04-A7</td><td>실패는 클라이언트로 직접 보낸 때와 같고 다시 보내지 않는다.</td><td class="pass">통과</td><td>서버 시험 16행에서 Failure와 오류 글이 직접 보낸 때와 같고 같은 요청이 다시 오지 않았다. 통과 16.</td></tr>
+  <tr><td>R04-A8</td><td>답을 기다리는 중 취소하면 OperationCanceledException이다.</td><td class="pass">통과</td><td>중계 서버로 답을 붙잡은 9행 모두 취소 뒤 0.006초 안에 끝났다. 통과 9.</td></tr>
+  <tr><td>R04-A9</td><td>참가 옵션은 raw와 score만 켠다.</td><td class="pass">통과</td><td>실제 SC2에서 내장 AI 1개, 봇 대 봇 2개, 래더 2개의 참가 요청이 raw·score만 담았다. 통과 3.</td></tr>
+  <tr><td>R04-A10</td><td>스텝 모드의 진행은 루프를 스텝 크기만큼 늘린다.</td><td class="pass">통과</td><td>내장 AI는 7, 14, …, 42였다. 봇 대 봇은 첫째 9, 16, …, 72(7씩 10번), 둘째 14, 26, …, 74(12씩 6번)였다. 통과 2.</td></tr>
+  <tr><td>R04-A11</td><td>스텝 크기를 정하지 않으면 4루프다.</td><td class="pass">통과</td><td>내장 AI·봇 대 봇·래더의 두 모드 6행에서 스텝 요청이 4였고 실시간은 앞 루프+4 이상의 첫 관측이 돌아왔다. 통과 6.</td></tr>
+  <tr><td>R04-A12</td><td>0 이하 스텝 크기는 보내지 않고 거절한다.</td><td class="pass">통과</td><td>8행 모두 ArgumentOutOfRangeException이었고 서버에는 ping만 왔다. 통과 8.</td></tr>
+  <tr><td>R04-A13</td><td>실시간 진행은 스텝 크기 이상 지난 첫 관측을 돌려주고 스텝을 보내지 않는다.</td><td class="pass">통과</td><td>서버 시험 4번의 진행이 10, 20, 100, 110루프를 돌려주었고 관측 요청 수가 3, 6, 7, 9에서 더 늘지 않았다. 통과 1.</td></tr>
+  <tr><td>R04-A14</td><td>기다리며 받은 행동·오류·채팅·죽은 유닛·알림을 순서대로 담는다.</td><td class="pass">통과</td><td>서버 시험 통과 1. 실제 SC2에서 관측 666개를 받은 진행이 다섯 종류를 그대로 담았고, 게임이 끝난 진행도 같았다(통과 1).</td></tr>
+  <tr><td>R04-A15</td><td>기다리는 동안 게임이 끝나면 그 진행이 결과를 돌려준다.</td><td class="pass">통과</td><td>실제 SC2에서 10000루프를 기다리던 진행이 유닛을 없앤 뒤 30초 안에 결과 2개를 돌려주었다. 통과 1.</td></tr>
+  <tr><td>R04-A16</td><td>무승부, 상대 나가기, 상대 SC2 종료에서 남은 쪽이 결과를 받는다.</td><td class="pass">통과</td><td>실제 SC2 둘에서 차례로 양쪽 Tie, 둘째 Victory, 첫째 Victory였고 직접 받은 관측의 결과와 같았다. 통과 3.</td></tr>
+  <tr><td>R04-A17</td><td>끝난 뒤의 스텝이 거절되거나 상태가 이미 Ended여도 결과를 돌려준다.</td><td class="pass">통과</td><td>실제 SC2 2행(스텝이 "Game has already ended"로 거절, 스텝을 보내지 않음) 통과 2. 서버 시험 통과 2.</td></tr>
+  <tr><td>R04-A18</td><td>결과 뒤의 실패나 나가기에도 결과가 남는다.</td><td class="pass">통과</td><td>서버 시험에서 결과 직후 연결을 끊은 두 모드는 저장·나가기가 ConnectionLost였고, 나간 경우까지 Results와 Result가 그대로였다. 통과 3.</td></tr>
+  <tr><td>R04-A19</td><td>결과가 있는 게임의 진행은 GameEnded이고 요청이 없다.</td><td class="pass">통과</td><td>나가기 전과 뒤 모두 GameEnded였고 서버가 받은 요청이 늘지 않았다. 통과 2.</td></tr>
+  <tr><td>R04-A20</td><td>취소나 시간 초과 뒤에도 같은 게임을 이어 진행한다.</td><td class="pass">통과</td><td>실제 SC2 봇 대 봇은 루프 차이가 (6,5)→(14,13), (6,6)→(14,14)로 유지되고 결과까지 갔다(통과 2). 실시간 취소 뒤에도 이어졌다(통과 1).</td></tr>
+  <tr><td>R04-A21</td><td>진행 사이에 다른 요청을 보내도 진행이 그대로다.</td><td class="pass">통과</td><td>실제 SC2 두 모드에서 관측·행동·게임 정보가 자기 응답을 받고 뒤 진행의 루프가 기대대로였다. 통과 2.</td></tr>
+  <tr><td>R04-A22</td><td>저장한 파일은 SC2가 준 리플레이와 같고, 부르지 않으면 저장 요청이 없다.</td><td class="pass">통과</td><td>게임 중(절대 경로)과 끝난 뒤(상대 경로)의 파일이 save_replay의 data와 바이트가 같았다(통과 1). 저장을 부르지 않은 두 게임에는 요청이 없었다(통과 1).</td></tr>
+  <tr><td>R04-A23</td><td>이미 있는 파일은 덮어쓰지 않는다.</td><td class="pass">통과</td><td>ReplayFileExists였고 4바이트가 그대로였다. 통과 1.</td></tr>
+  <tr><td>R04-A24</td><td>없는 폴더를 만들고 저장한다.</td><td class="pass">통과</td><td>세 단계의 없는 폴더에 길이가 0보다 큰 파일이 생겼다. 통과 1.</td></tr>
+  <tr><td>R04-A25</td><td>쓸 수 없는 경로는 ReplayNotWritten과 원인으로 알린다.</td><td class="pass">통과</td><td>폴더, 파일 아래, 쓰기 거부 폴더 모두 IOException이나 UnauthorizedAccessException을 담았고 새 파일이 없었다. 통과 3.</td></tr>
+  <tr><td>R04-A26</td><td>저장이 실패·취소로 끝나면 파일이 없고 다시 저장할 수 있다.</td><td class="pass">통과</td><td>실제 SC2의 4행(SC2 오류, 연결 끊김, 취소, 쓰기 거부) 통과 4. 서버 시험은 64MiB를 쓰는 중의 취소 5번 모두 파일이 남지 않았다(통과 2).</td></tr>
+  <tr><td>R04-A27</td><td>나가면 Launched가 되고 새 게임이 진행된다.</td><td class="pass">통과</td><td>게임 중과 결과 뒤 모두 Launched였고 새 게임의 첫 진행이 4루프였다. 통과 2.</td></tr>
+  <tr><td>R04-A28</td><td>끝나기 전에 나가면 결과가 없다.</td><td class="pass">통과</td><td>Results와 Result가 null이었다. 통과 1.</td></tr>
+  <tr><td>R04-A29</td><td>나간 게임의 진행·저장은 새 게임을 건드리지 않는다.</td><td class="pass">통과</td><td>둘 다 GameLeft였고 요청 기록이 늘지 않았으며 새 게임이 4루프로 진행됐다. 통과 1.</td></tr>
+  <tr><td>R04-A30</td><td>봇 대 봇이 두 모드에서 같은 결과로 끝난다.</td><td class="pass">통과</td><td>실제 SC2 둘에서 종족이 준 값과 같고 PlayerId가 달랐으며 양쪽 Results가 같고 첫째가 Defeat였다. 통과 2.</td></tr>
+  <tr><td>R04-A31</td><td>만들기는 첫째에만, 참가는 같은 포트로 함께 간다.</td><td class="pass">통과</td><td>서버 시험에서 두 참가가 모두 온 뒤에 답했고 포트가 같았다. 통과 1.</td></tr>
+  <tr><td>R04-A32</td><td>참가 포트 넷은 서로 다르고 쓰는 포트가 아니며 게임끼리 겹치지 않는다.</td><td class="pass">통과</td><td>실제 SC2에서 포트 40개를 잡아 둔 채 겹치지 않는 넷(61056~61059)을 썼다(통과 1). GamePorts 시험 2개와 10게임 동시 시험이 통과했다(통과 3).</td></tr>
+  <tr><td>R04-A33</td><td>한쪽이 실패하면 상대 대기 제한 전에 알린다.</td><td class="pass">통과</td><td>실제 SC2에서 InvalidMapPath 1행과 ConnectionLost 2행이 0.01초 안에 끝났다(통과 3). 서버 시험 통과 2.</td></tr>
+  <tr><td>R04-A34</td><td>상대 대기 제한 시간은 부른 때부터 준 값대로다.</td><td class="pass">통과</td><td>실제 SC2 6행의 Timeout이 40.00~40.01초였다. 통과 6.</td></tr>
+  <tr><td>R04-A35</td><td>정하지 않으면 봇 대 봇은 120초, 래더는 제한이 없다.</td><td class="pass">통과</td><td>봇 대 봇 두 행은 120.02초, 120.01초에 Timeout이었다. 래더 두 행은 135.02초, 135.01초 뒤의 답을 받았다. 통과 4.</td></tr>
+  <tr><td>R04-A36</td><td>0 이하 제한 시간은 거절하고 제한 없음은 받는다.</td><td class="pass">통과</td><td>6행이 보내지 않고 거절됐다(통과 6). 제한 없음은 125초 뒤의 답 네 가지를 받았다(통과 1).</td></tr>
+  <tr><td>R04-A37</td><td>두 래더의 인자를 순서와 상관없이 읽는다.</td><td class="pass">통과</td><td>다섯 모양의 인자에서 다섯 값이 준 대로 읽혔다. 통과 5.</td></tr>
+  <tr><td>R04-A38</td><td>없는 선택 인자는 표의 기본값이다.</td><td class="pass">통과</td><td>6행 통과 6.</td></tr>
+  <tr><td>R04-A39</td><td>잘못된 포트 인자는 이름과 함께 거절하고 양 끝 값은 받는다.</td><td class="pass">통과</td><td>잘못된 18행은 ArgumentException의 글에 그 인자 이름만 있었고(통과 18), 끝 값 4행은 읽혔다(통과 4).</td></tr>
+  <tr><td>R04-A40</td><td>래더 참가는 참가 요청 하나와 정해진 포트다.</td><td class="pass">통과</td><td>서버가 받은 것이 ping과 join_game 둘뿐이었고 5692~5695 포트였다. 통과 2.</td></tr>
+  <tr><td>R04-A41</td><td>만들어 둔 게임에 래더 인자로 참가해 끝까지 간다.</td><td class="pass">통과</td><td>실제 SC2 둘의 스텝·실시간 모두 양쪽 결과 2개가 같았고 실시간은 스텝 요청이 없었다. 통과 2.</td></tr>
+  <tr><td>R04-A42</td><td>다시 부른 나가기는 요청이 없고, SC2가 거절한 나가기는 다시 간다.</td><td class="pass">통과</td><td>다시 부른 두 번에도 leave_game이 1개였고 새 게임이 4루프였다(통과 1). quit 뒤의 두 번은 모두 RequestFailed였고 요청이 2개였다(통과 1).</td></tr>
+  <tr><td>R04-A43</td><td>SC2로 간 나가기는 취소·시간 초과여도 나간 것이고, 가지 않은 것은 아니다.</td><td class="pass">통과</td><td>중계 서버 시험에서 간 2행은 옛 게임의 요청이 늘지 않았고(통과 2), 가지 않은 2행은 진행·저장·나가기가 SC2로 갔다(통과 2).</td></tr>
+</table>
+
+<h2>정해야 할 것</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+<h2>자세히</h2>
+<details>
+  <summary><b>R04-A2~A4, A7, A12~A14, A17~A19, A26, A31~A33, A36~A40</b> SC2 없이 늘 도는 시험(검증에서 직접 돌림)</summary>
+  <p>저장소 루트에서 <code>dotnet build SC2AICommander.NET.slnx --no-incremental</code> 뒤, 검증 방법 표의 <code>T</code> 메서드 22개의 <code>FullyQualifiedName~클래스.메서드</code>를 <code>|</code>로 묶은 필터 하나로 <code>dotnet test tests/SC2AICommander.Api.Tests/SC2AICommander.Api.Tests.csproj --no-build --logger "console;verbosity=detailed" --filter "…"</code>를 <code>SC2_LIVE_TESTS</code> 없이 돌렸다. 끝 코드 0, 통과 99, 실패 0, 건너뜀 0이었다.</p>
+  <p>메서드별 통과 수: ComputerGameRequestsCarryTheSettings 2, BuildDefaultsToRandomBuild 1, LadderJoinSendsOnlyTheJoin 2, BotMatchCreatesOnceAndJoinsBothWithTheSamePorts 1, GamesCreatedTogetherUseDistinctPorts 1, UndefinedRaceDifficultyOrBuildIsRejected 14, NonPositiveStepSizeIsRejected 8, NonPositiveOpponentTimeoutIsRejected 6, FailuresArriveAsFromTheClient 16, FailedSaveCanBeRetriedOnTheSameGame 2, JoinErrorOfOneSideDoesNotWaitForTheOther 2, RealtimeReturnsTheFirstObservationFarEnough 1, RealtimeAdvanceMergesEventsInOrder 1, EndedStepOrStatusStillReturnsTheResults 2, ResultsSurviveFailuresAfterTheEnd 3, AdvanceAfterTheResultsSendsNothing 2, PortsInUseByTcpOrUdpAreSkipped 1, ReservedPortsAreNotPickedAgain 1, ArgumentsOfBothLaddersAreRead 5, MissingOptionalArgumentsGetTheDefaults 6, InvalidPortArgumentsAreRejectedByName 18, PortRangeEndsAreAccepted 4.</p>
+</details>
+<details>
+  <summary><b>R04-A1, A2, A5, A6, A8~A11, A14~A17, A20~A30, A32~A36, A41~A43</b> 실제 SC2 시험과 오래 기다리는 시험(구현 단계의 마지막 실행)</summary>
+  <p>2026-12-28 17:12~17:50에 구현 단계가 돌린 결과를 썼고 검증에서 다시 돌리지 않았다. 마지막 소스·테스트 수정(17:10:28)과 그 뒤의 빌드(17:10:36)보다 뒤의 실행이고, 그 뒤 검증을 마칠 때까지 소스·테스트는 바뀌지 않았다. 실행 로그의 통과 줄이 검증 방법 표의 메서드와 자료 행 수에 맞는 것을 확인했다.</p>
+  <p>명령은 <code>$env:SC2_LIVE_TESTS='1'</code> 뒤 <code>dotnet test tests/SC2AICommander.Api.Tests/SC2AICommander.Api.Tests.csproj --no-build --logger "console;verbosity=detailed" --filter "&lt;필터&gt;"</code>다. 검증 방법 표와 다른 점은 필터를 클래스나 메서드 여럿으로 묶은 것과 <code>--no-build</code>다. 묶음별 필터는 "측정"에 있다.</p>
+  <p>묶음마다 대화형 세션 <code>Active</code>, <code>SC2_x64</code> 없음, 화면 1픽셀 복사 성공, 공용 잠금 파일 생성을 확인한 뒤 돌리는 스크립트를 썼다(전제 <code>S</code>).</p>
+</details>
+<details>
+  <summary>구현 중 SC2가 준비되기 전에 끝난 일</summary>
+  <p>앞선 실행에서 SC2가 준비되기 전에 끝 코드 -2001로 끝나 시험이 실패한 것이 두 번 있었다(상대 SC2를 끝내는 봇 대 봇 행, 래더 참가 취소 행). 다시 돌려 통과했고 원인은 모른다. 위의 마지막 실행에는 없었다.</p>
+</details>
+
+<h2>측정</h2>
+<table>
+  <tr><th>실행</th><th>걸린 시간</th><th>결과</th></tr>
+  <tr><td>솔루션 빌드(<code>dotnet build SC2AICommander.NET.slnx --no-incremental</code>, 검증에서)</td><td>5초</td><td>끝 코드 0, 경고 0, 오류 0</td></tr>
+  <tr><td>SC2 없이 도는 새 시험(22개 메서드, 검증에서)</td><td>32초</td><td>끝 코드 0, 통과 99, 실패 0, 건너뜀 0</td></tr>
+  <tr><td>솔루션 전체(<code>SC2_LIVE_TESTS</code> 없음, 구현 단계의 17:10 빌드로 실행)</td><td>가장 긴 프로젝트 1분 48초</td><td>통과 303, 실패 0, 건너뜀 123</td></tr>
+  <tr><td>실제 SC2·오래 기다리는 시험 c1: Sc2LiveGameTests., Sc2LiveRealtimeTests.</td><td>4분 18초</td><td>끝 코드 0, 통과 14, 실패 0, 건너뜀 0</td></tr>
+  <tr><td>실제 SC2·오래 기다리는 시험 c2: Sc2LiveReplayTests., Sc2LiveLeaveTests.</td><td>5분 56초</td><td>끝 코드 0, 통과 21, 실패 0, 건너뜀 0</td></tr>
+  <tr><td>실제 SC2·오래 기다리는 시험 c3: Sc2LiveBotMatchTests.</td><td>4분 21초</td><td>끝 코드 0, 통과 9, 실패 0, 건너뜀 0</td></tr>
+  <tr><td>실제 SC2·오래 기다리는 시험 c4: Sc2LiveLadderTests., Sc2LiveDefaultsTests.</td><td>3분 23초</td><td>끝 코드 0, 통과 11, 실패 0, 건너뜀 0</td></tr>
+  <tr><td>실제 SC2·오래 기다리는 시험 c5: Sc2LiveWaitTests의 CancelEndsTheWaitForAnAnswer, FailureOfOneSideEndsTheBotMatch</td><td>1분 54초</td><td>끝 코드 0, 통과 12, 실패 0, 건너뜀 0</td></tr>
+  <tr><td>실제 SC2·오래 기다리는 시험 c6: Sc2LiveWaitTests.OpponentTimeoutCountsFromTheCall</td><td>5분 24초</td><td>끝 코드 0, 통과 6, 실패 0, 건너뜀 0</td></tr>
+  <tr><td>실제 SC2·오래 기다리는 시험 c7: DefaultLimitsForBotMatchAndLadder의 봇 대 봇 행(&amp;Name~bot match)</td><td>4분 29초</td><td>끝 코드 0, 통과 2, 실패 0, 건너뜀 0</td></tr>
+  <tr><td>실제 SC2·오래 기다리는 시험 c8: DefaultLimitsForBotMatchAndLadder의 래더 행(&amp;Name~ladder)</td><td>5분</td><td>끝 코드 0, 통과 2, 실패 0, 건너뜀 0</td></tr>
+  <tr><td>실제 SC2·오래 기다리는 시험 c9: Sc2GameLongWaitTests.(SC2 없음)</td><td>2분 6초</td><td>끝 코드 0, 통과 1, 실패 0, 건너뜀 0</td></tr>
+</table>
+
+<h2>확인하지 못한 것</h2>
+<ul>
+  <li>없음. 진짜 래더 진행기를 거친 확인과 97563이 아닌 빌드는 스펙 R04의 "범위 밖"이다.</li>
+</ul>
+
+<h2>환경과 남긴 것</h2>
+<details>
+  <summary>확인한 환경, 끝난 뒤의 상태</summary>
+  <ul>
+    <li>Windows 11(빌드 26300), .NET SDK 11.0.101, .NET 런타임 10.0.16, SC2 빌드 97563.</li>
+    <li>라이브 실행 로그에 남은 SC2 프로세스나 시험 임시 폴더를 알리는 줄이 없었다. 검증에서는 SC2를 띄우지 않았고, 만든 공용 잠금 파일은 지웠다.</li>
+    <li>검증에서 구현 코드와 시험 코드는 고치지 않았다.</li>
+  </ul>
+</details>
+
+<h2>앞 차수</h2>
+<ul>
+  <li>없음</li>
+</ul>
+
+</body>
+</html>

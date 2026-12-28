@@ -13,6 +13,9 @@ public sealed class Sc2Client : IDisposable
     // Task.WaitAsync refuses waits of 50 days and more.
     private static readonly TimeSpan LongestWait = TimeSpan.FromDays(1);
 
+    // The key in the data of a failure that marks its request as taken for sending.
+    private const string SentMark = "SC2AICommander.Api.Sc2Client.WasSent";
+
     private readonly Sc2Connection _connection;
     private readonly TimeSpan _timeout;
     private readonly Action<string>? _log;
@@ -119,6 +122,12 @@ public sealed class Sc2Client : IDisposable
 
         _connection.Dispose();
     }
+
+    /// <summary>
+    /// Whether the request that ended without a response with this failure had been taken for sending, so that SC2
+    /// may still run it.
+    /// </summary>
+    internal static bool WasSent(Exception failure) => failure.Data.Contains(SentMark);
 
     private static void ThrowIfNotPositive(TimeSpan limit, string parameterName)
     {
@@ -420,6 +429,7 @@ public sealed class Sc2Client : IDisposable
         {
             if (wasSent)
             {
+                failure.Data[SentMark] = true;
                 Record(pending, outcome, received: null);
             }
         }

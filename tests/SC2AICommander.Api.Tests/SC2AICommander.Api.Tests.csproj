@@ -20,6 +20,7 @@
     <Compile Remove="Sc2Process\**" />
     <Compile Remove="Sc2Client\Sc2LiveClientTests.cs" />
     <Compile Remove="Sc2Client\Sc2ClientLongWaitTests.cs" />
+    <Compile Remove="Sc2Game\Live\**" />
   </ItemGroup>
 
   <ItemGroup>
