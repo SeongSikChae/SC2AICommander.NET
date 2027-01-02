@@ -382,7 +382,7 @@ public sealed class Sc2Game
         JoinGame = new RequestJoinGame
         {
             Race = race,
-            Options = new InterfaceOptions { Raw = true, Score = true },
+            Options = new InterfaceOptions { Raw = true, Score = true, ShowCloaked = true, ShowBurrowedShadows = true },
         },
     };
 

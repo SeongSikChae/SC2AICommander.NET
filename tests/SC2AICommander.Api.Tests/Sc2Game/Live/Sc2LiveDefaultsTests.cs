@@ -21,7 +21,7 @@ public class Sc2LiveDefaultsTests
     [DataRow(LiveGameKind.Computer, DisplayName = "(1) against the computer")]
     [DataRow(LiveGameKind.BotMatch, DisplayName = "(2) bot match")]
     [DataRow(LiveGameKind.Ladder, DisplayName = "(3) ladder")]
-    public async Task JoinRequestsAskOnlyForRawAndScore(LiveGameKind kind)
+    public async Task JoinRequestsAskForRawScoreAndHiddenUnits(LiveGameKind kind)
     {
         using var live = LiveSc2.Begin();
         using var games = await Games.StartAsync(live, kind, realtime: false);
@@ -32,7 +32,10 @@ public class Sc2LiveDefaultsTests
             .ToList();
 
         Assert.HasCount(kind == LiveGameKind.Computer ? 1 : 2, joins);
-        var options = new InterfaceOptions { Raw = true, Score = true }.ToByteArray();
+        var options = new InterfaceOptions
+        {
+            Raw = true, Score = true, ShowCloaked = true, ShowBurrowedShadows = true,
+        }.ToByteArray();
         foreach (var join in joins)
         {
             Console.WriteLine(join);

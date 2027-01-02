@@ -6,7 +6,8 @@ public sealed class UnitTypeData
     internal UnitTypeData(
         int id, string name, bool available, UnitRace race, int mineralCost, int vespeneCost,
         double foodRequired, double foodProvided, double buildTime, int? producingAbilityId,
-        int? techRequirement, bool requireAttached, int[] techAliases, int? unitAlias)
+        int? techRequirement, bool requireAttached, int[] techAliases, int? unitAlias, bool hasMinerals,
+        bool hasVespene)
     {
         Id = id;
         Name = name;
@@ -22,6 +23,8 @@ public sealed class UnitTypeData
         RequireAttached = requireAttached;
         TechAliases = (int[])techAliases.Clone();
         UnitAlias = unitAlias;
+        HasMinerals = hasMinerals;
+        HasVespene = hasVespene;
     }
 
     public int Id { get; }
@@ -52,4 +55,10 @@ public sealed class UnitTypeData
 
     /// <summary>Base unit id of a variant unit (for example SupplyDepotLowered to SupplyDepot); null for base units.</summary>
     public int? UnitAlias { get; }
+
+    /// <summary>Holds minerals, as a mineral field does.</summary>
+    public bool HasMinerals { get; }
+
+    /// <summary>Holds vespene, as a geyser and the gas building on it do.</summary>
+    public bool HasVespene { get; }
 }

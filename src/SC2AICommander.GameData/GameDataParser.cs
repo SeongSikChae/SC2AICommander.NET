@@ -149,7 +149,7 @@ internal static class GameDataParser
             Int(e, "mineral_cost"), Int(e, "vespene_cost"),
             Dbl(e, "food_required"), Dbl(e, "food_provided"), Dbl(e, "build_time"),
             OptInt(e, "ability_id"), OptInt(e, "tech_requirement"), Bool(e, "require_attached"),
-            aliases.ToArray(), OptInt(e, "unit_alias"));
+            aliases.ToArray(), OptInt(e, "unit_alias"), Bool(e, "has_minerals"), Bool(e, "has_vespene"));
     }
 
     private static AbilityData ReadAbility(JsonElement e) => new(

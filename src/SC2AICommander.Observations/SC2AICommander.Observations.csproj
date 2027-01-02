@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\SC2AICommander.Core\SC2AICommander.Core.csproj" />
+    <ProjectReference Include="..\SC2AICommander.Api\SC2AICommander.Api.csproj" />
+    <ProjectReference Include="..\SC2AICommander.GameData\SC2AICommander.GameData.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SC2AICommander.Observations.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -4,12 +4,14 @@
     <Project Path="src/SC2AICommander.Api/SC2AICommander.Api.csproj" />
     <Project Path="src/SC2AICommander.Core/SC2AICommander.Core.csproj" />
     <Project Path="src/SC2AICommander.GameData/SC2AICommander.GameData.csproj" />
+    <Project Path="src/SC2AICommander.Observations/SC2AICommander.Observations.csproj" />
     <Project Path="src/SC2AICommander.Replay/SC2AICommander.Replay.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SC2AICommander.Api.Tests/SC2AICommander.Api.Tests.csproj" />
     <Project Path="tests/SC2AICommander.Core.Tests/SC2AICommander.Core.Tests.csproj" />
     <Project Path="tests/SC2AICommander.GameData.Tests/SC2AICommander.GameData.Tests.csproj" />
+    <Project Path="tests/SC2AICommander.Observations.Tests/SC2AICommander.Observations.Tests.csproj" />
     <Project Path="tests/SC2AICommander.Replay.Tests/SC2AICommander.Replay.Tests.csproj" />
   </Folder>
 </Solution>

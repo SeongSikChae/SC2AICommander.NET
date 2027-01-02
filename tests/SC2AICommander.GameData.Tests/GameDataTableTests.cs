@@ -138,6 +138,22 @@ public sealed class GameDataTableTests
     }
 
     [TestMethod]
+    public void ResourceFlagsMatchFile()
+    {
+        Assert.HasCount(Table.Units.Count, RawGameData.Units);
+        for (var i = 0; i < RawGameData.Units.Count; i++)
+        {
+            var raw = RawGameData.Units[i];
+            var unit = Table.GetUnit(i)!;
+            Assert.AreEqual(RawGameData.Bool(raw, "has_minerals") ?? false, unit.HasMinerals, $"unit {i}");
+            Assert.AreEqual(RawGameData.Bool(raw, "has_vespene") ?? false, unit.HasVespene, $"unit {i}");
+        }
+
+        Assert.IsTrue(Table.Units.Any(unit => unit.HasMinerals));
+        Assert.IsTrue(Table.Units.Any(unit => unit.HasVespene));
+    }
+
+    [TestMethod]
     public void NullNamesThrow()
     {
         Assert.AreEqual(typeof(ArgumentNullException), Throws(() => Table.FindUnit(null!)));

@@ -55,6 +55,7 @@ public class Sc2GameRequestTests
         };
         CollectionAssert.AreEqual(expected.ToByteArray(), create.ToByteArray(), create.ToString());
         Assert.AreEqual(race, server.Requests[2].Message.JoinGame.Race);
+        AssertJoinOptions(server.Requests[2].Message.JoinGame);
         Assert.AreEqual(2u, game.PlayerId);
         Assert.AreSame(client, game.Client);
     }
@@ -101,7 +102,7 @@ public class Sc2GameRequestTests
         var expected = new RequestJoinGame
         {
             Race = Race.Zerg,
-            Options = new InterfaceOptions { Raw = true, Score = true },
+            Options = new InterfaceOptions { Raw = true, Score = true, ShowCloaked = true, ShowBurrowedShadows = true },
             ServerPorts = new PortSet { GamePort = 5692, BasePort = 5693 },
             ClientPorts = { new PortSet { GamePort = 5694, BasePort = 5695 } },
         };
@@ -142,6 +143,8 @@ public class Sc2GameRequestTests
         CollectionAssert.AreEqual(joinOfFirst.ClientPorts.ToArray(), joinOfSecond.ClientPorts.ToArray());
         Assert.AreEqual(Race.Zerg, joinOfFirst.Race);
         Assert.AreEqual(Race.Protoss, joinOfSecond.Race);
+        AssertJoinOptions(joinOfFirst);
+        AssertJoinOptions(joinOfSecond);
         Assert.AreSame(firstClient, first.Client);
         Assert.AreSame(secondClient, second.Client);
     }
@@ -204,6 +207,16 @@ public class Sc2GameRequestTests
                 server.Dispose();
             }
         }
+    }
+
+    // Raw, score, cloaked and burrowed units, and nothing else.
+    private static void AssertJoinOptions(RequestJoinGame join)
+    {
+        var expected = new InterfaceOptions
+        {
+            Raw = true, Score = true, ShowCloaked = true, ShowBurrowedShadows = true,
+        };
+        CollectionAssert.AreEqual(expected.ToByteArray(), join.Options.ToByteArray(), join.ToString());
     }
 
     // The join is not answered, and the task gives it to the test.
